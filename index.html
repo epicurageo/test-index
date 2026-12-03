@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Relevés techniques</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6feb">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--tx:#1b2430;--mu:#6b7686;--bd:#d5dbe4;--ac:#1f6feb;--ok:#1a8f4c;--ko:#d93025;--wa:#e8890c;--okb:#e3f5ea;--kob:#fde8e6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--card:#1c222b;--tx:#e8ecf1;--mu:#93a0b2;--bd:#323b48;--ac:#5b9bff;--ok:#4cc380;--ko:#ff7066;--wa:#f0a540;--okb:#17301f;--kob:#3a1c1a}}
+:root[data-theme="dark"]{--bg:#12161c;--card:#1c222b;--tx:#e8ecf1;--mu:#93a0b2;--bd:#323b48;--ac:#5b9bff;--ok:#4cc380;--ko:#ff7066;--wa:#f0a540;--okb:#17301f;--kob:#3a1c1a}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.3 system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:8px;align-items:center;padding:8px 12px;flex-wrap:wrap}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;min-height:46px;cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+.date{font-weight:700;font-size:18px;min-width:210px;text-align:center}
+.sp{flex:1}
+main{display:flex;gap:12px;padding:12px;align-items:flex-start}
+nav{display:flex;flex-direction:column;gap:6px;width:190px;flex:none;position:sticky;top:76px}
+nav button{text-align:left;position:relative}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+nav i{position:absolute;right:8px;top:50%;margin-top:-5px;width:10px;height:10px;border-radius:50%;background:var(--ko)}
+section{flex:1;min-width:0}
+h2{margin:0 0 10px;font-size:20px;display:flex;gap:10px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:12px;padding:10px}
+.card.bad{border-color:var(--ko);background:var(--kob)}
+.card.good{border-color:var(--ok)}
+.card label{display:block;font-weight:600;margin-bottom:6px}
+.card small{color:var(--mu);display:block;margin-top:5px}
+.card input{width:100%;font:inherit;font-size:22px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+.ch{display:flex;gap:6px;flex-wrap:wrap}
+.ch button{flex:1;padding:10px 8px}
+.ch button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.ch button.on.ok{background:var(--ok);border-color:var(--ok)}
+.ch button.on.df{background:var(--ko);border-color:var(--ko)}
+.calc b{font-size:22px}
+textarea{width:100%;min-height:90px;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);margin-top:6px}
+.cm{margin-top:14px}
+.set .row{display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap}
+.set input{font:inherit;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+.set .l{flex:2;min-width:160px}.set .n{width:80px}.set .o{flex:2;min-width:160px}
+.set h3{margin:16px 0 4px}
+@media (max-width:760px){main{flex-direction:column}nav{width:100%;flex-direction:row;overflow-x:auto;position:static}nav button{white-space:nowrap}}
+</style></head><body>
+<header>
+<button id="pv">◀</button><div class="date" id="dt"></div><button id="nx">▶</button>
+<button id="td">Aujourd’hui</button><span class="sp"></span>
+<button id="st">⚙ Réglages</button><button class="p" id="ex">⬇ Export Excel</button>
+</header>
+<main><nav id="nav"></nav><section id="bd"></section></main>
+<script>
+const TAB=[[6.8,83.5],[6.9,80.1],[7,76.2],[7.1,71.8],[7.2,66.9],[7.3,61.6],[7.4,56],[7.5,50.3],[7.6,46],[7.7,39],[7.8,33.7],[7.9,28.7],[8,24.3]];
+const OK=['Ok','Ok (Reset)','Défaut'];
+const n=(id,l,min,max,u)=>({id,l,t:'n',min:min??'',max:max??'',u:u||''});
+const c=(id,l,o)=>({id,l,t:'c',o:o||OK});
+const dur=(p,l,max)=>[n(p+'d',l,null,max),n(p+'s','Sac (25kg)')];
+const DEF=[
+{id:'pis',n:'Piscine',f:[n('ph','Ph (6,50-7,60)',6.5,7.6),n('cl','Chl Libre (0,5-1,5)',0.5,1.5),n('ct','Chl Total'),{id:'cc',l:'Chl Combiné (Max 0,8)',t:'x',max:0.8},{id:'ca',l:'Chl Actif',t:'x'},n('tp','Température (32°-34°C)',32,34),c('ri','Rinçage',['Non','Oui Gauche','Oui Droit'])]},
+{id:'s1',n:'Ad Stérili 1',f:[c('po','Pompe',['Pompe 1','Pompe 2']),n('pp','Pres.Pompe'),n('pe','Pres.Entrée'),n('ps','Pres.Sortie'),n('de','Dureté Entrée (0°f)'),n('ds','Dureté Sortie (0°f)'),n('us','µS (Max 15µS)',null,15),n('sa','Sac (25kg)')]},
+{id:'c1',n:'Ad Cuisine 1',f:dur('c1','Dureté (0°f)')},{id:'c2',n:'Ad Cuisine 2',f:dur('c2','Dureté (± 3°f)')},{id:'c3',n:'Ad Cuisine 3',f:dur('c3','Dureté (0°f)')},
+{id:'s2',n:'Ad Stérili 2',f:dur('s2','Dureté (Max 10°f)',10)},{id:'kl',n:'Ad Bloc K&L',f:dur('kl','Dureté (10°f)')},
+{id:'ch',n:'Ad Chaufferie 1&2',f:[n('k1','Sac 1 (25kg)'),n('k2','Sac 2 (25kg)'),n('m1','Compteur 1'),n('m2','Compteur 2'),n('mg','Gén.compteur'),n('dg','Dureté.Gén (± 10°C)')]},
+{id:'ox',n:'OXYGEN',f:[n('o1','Source 1 ( %)'),n('o2','Source 2 ( %)'),n('o3','Source 3 (Bar)'),n('po2','Pression O²'),n('pn','Pression N²O'),n('pc','Pression CO2'),n('b1','Bouteilles O² rack 1'),n('b2','Bouteilles O² rack 2'),n('b3','Bouteilles Air rack 1'),n('b4','Bouteilles Air rack 2')]},
+{id:'au',n:'Autres',f:[n('ec','Eau de chauffage (m³)'),n('sd','T° Sanitaire Départ'),n('sr','T° Sanitaire Retour'),n('ac','Air comprimé (Bar)'),c('av','Comp. air + vide'),n('cd','T°Chauffage Départ'),n('cr','T°Chauffage Retour'),c('ph2','Pompe hydro'),c('pp2','Pompe primaire'),c('ce','Chaufferie Etat, Al'),c('gt','Gtc alarme'),c('gs','Gr Secours Etat, Al'),n('mz','Niveau Mazoute'),c('tt','Teletube'),c('ap','Appels infirmiers'),c('te','Technicien',['Geo','Matthieu','Cédric','Kéo'])]}
+];
+const L=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let cfg=L('cfg',null)||JSON.parse(JSON.stringify(DEF)),data=L('rel',{}),st={d:iso(new Date()),r:cfg[0].id,set:false};
+(()=>{const i=cfg.findIndex(r=>r.id==='cp'),h=cfg.find(r=>r.id==='ch');if(i>-1&&h){h.f.push(...cfg[i].f);cfg.splice(i,1);S('cfg',cfg);Object.values(data).forEach(e=>{if(e.c&&e.c.cp){e.c.ch=[e.c.ch,e.c.cp].filter(Boolean).join(' | ');delete e.c.cp}});S('rel',data)}if(!cfg.some(r=>r.id===st.r))st.r=cfg[0].id})();
+(()=>{if(L('cfgv',0)<2){if(L('cfg',null)){cfg.forEach(r=>{const d=DEF.find(x=>x.id===r.id);if(d){r.n=d.n;r.f.forEach(f=>{const g=d.f.find(x=>x.id===f.id);if(g)f.l=g.l})}});S('cfg',cfg)}S('cfgv',2)}})();
+function iso(d){const z=d=>String(d).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}
+function pd(s){const[a,b,c]=s.split('-');return new Date(a,b-1,c)}
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const $=id=>document.getElementById(id);
+const ent=()=>data[st.d]||(data[st.d]={v:{},c:{}});
+function prev(){const k=Object.keys(data).filter(x=>x<st.d&&Object.keys(data[x].v).length).sort();return k.length?data[k[k.length-1]]:null}
+function num(x){const v=parseFloat(String(x).replace(',','.'));return isNaN(v)?null:v}
+function calc(v){const l=num(v.cl),t=num(v.ct),p=num(v.ph);const o={};
+ if(l!=null&&t!=null)o.cc=Math.round((t-l)*100)/100;
+ if(l!=null&&p!=null){const k=Math.floor(p*10+1e-9)/10,r=TAB.find(x=>Math.abs(x[0]-k)<.01);if(r)o.ca=Math.round(l*r[1])/100}
+ return o}
+function lim(f,x){if(x==null||x==='')return 0;const v=num(x);if(v==null)return 0;const a=num(f.min),b=num(f.max);return(a!=null&&v<a)||(b!=null&&v>b)?1:2}
+function hint(f){const a=f.min!==''&&f.min!=null,b=f.max!==''&&f.max!=null;return a&&b?f.min+' – '+f.max:b?'max '+f.max:a?'min '+f.min:''}
+function room(){return cfg.find(r=>r.id===st.r)||cfg[0]}
+function bad(r,e){const cv=calc(e.v);return r.f.some(f=>{const x=f.t==='x'?cv[f.id]:e.v[f.id];return f.t==='c'?x==='Défaut':f.t!=='c'&&lim(f,x)===1})}
+function head(){const d=pd(st.d);$('dt').textContent=d.toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const e=data[st.d]||{v:{},c:{}};
+ $('nav').innerHTML=cfg.map(r=>`<button data-r="${r.id}" class="${r.id===st.r?'on':''}">${esc(r.n)}${bad(r,e)?'<i></i>':''}</button>`).join('')}
+function view(){head();if(st.set)return settings();
+ const r=room(),e=ent(),p=prev(),cv=calc(e.v);
+ let h=`<h2>${esc(r.n)}`+(r.f.some(f=>f.t==='c'&&f.o.includes('Ok'))?'<button data-all="1">Tout « Ok »</button>':'')+`</h2>`;
+ h+='<div class="grid">'+r.f.map(f=>{const id=f.id,hi=hint(f);let y=f.t==='x'?(p?calc(p.v)[id]:null):p?.v[id];y=y==null||y===''?'—':y;
+  if(f.t==='x'){const cls=f.max!==''&&f.max!=null&&cv[id]!=null?(lim(f,cv[id])===1?'bad':'good'):'';return`<div class="card calc ${cls}" data-id="${id}"><label>${esc(f.l)}</label><b>${cv[id]??'—'}</b><small>Hier : ${y}${hi?' · '+hi:''}</small></div>`}
+  if(f.t==='c')return`<div class="card ${e.v[id]==='Défaut'?'bad':''}"><label>${esc(f.l)}</label><div class="ch">${f.o.map(o=>`<button data-c="${id}" data-o="${esc(o)}" class="${e.v[id]===o?'on':''} ${o==='Défaut'?'df':/^ok/i.test(o)?'ok':''}">${esc(o)}</button>`).join('')}</div><small>Hier : ${esc(y)}</small></div>`;
+  const q=lim(f,e.v[id]);return`<div class="card ${q===1?'bad':''}" data-id="${id}"><label>${esc(f.l)}</label><input inputmode="decimal" data-n="${id}" value="${esc(e.v[id]??'')}"><small>Hier : ${esc(y)}${hi?' · '+hi:''}</small></div>`}).join('')+'</div>';
+ h+=`<div class="cm"><b>Commentaire — ${esc(r.n)}</b><textarea data-cm="${r.id}" placeholder="Remarque, intervention, problème…">${esc(e.c[r.id]||'')}</textarea>${p&&p.c[r.id]?`<small style="color:var(--mu)">Hier : ${esc(p.c[r.id])}</small>`:''}</div>`;
+ $('bd').innerHTML=h}
+function settings(){let h='<h2>Réglages</h2><div class="set"><small>Modifie les titres, limites (min / max) et les choix (séparés par des virgules). Les changements sont enregistrés tout de suite.</small>';
+ cfg.forEach((r,i)=>{h+=`<h3><input class="l" data-rn="${i}" value="${esc(r.n)}"></h3>`;
+ r.f.forEach((f,j)=>{h+=`<div class="row"><input class="l" data-fl="${i}.${j}" value="${esc(f.l)}">`+(f.t==='c'?`<input class="o" data-fo="${i}.${j}" value="${esc(f.o.join(','))}">`:`<input class="n" data-fm="${i}.${j}.min" placeholder="min" value="${esc(f.min)}"><input class="n" data-fm="${i}.${j}.max" placeholder="max" value="${esc(f.max)}">`)+'</div>'})});
+ h+='<p><button data-rs="1">Remettre les réglages d’origine</button> <button class="p" data-back="1">Terminer</button></p></div>';$('bd').innerHTML=h}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const D=b.dataset;
+ if(b.id==='pv'||b.id==='nx'){const d=pd(st.d);d.setDate(d.getDate()+(b.id==='pv'?-1:1));st.d=iso(d)}
+ else if(b.id==='td')st.d=iso(new Date());
+ else if(b.id==='st')st.set=!st.set;
+ else if(b.id==='ex'){return exp()}
+ else if(D.r){st.r=D.r;st.set=false}
+ else if(D.c){const e=ent();if(e.v[D.c]===D.o)delete e.v[D.c];else e.v[D.c]=D.o;S('rel',data)}
+ else if(D.all){const e=ent();room().f.forEach(f=>{if(f.t==='c'&&f.o.includes('Ok')&&!e.v[f.id])e.v[f.id]='Ok'});S('rel',data)}
+ else if(D.back)st.set=false;
+ else if(D.rs){if(confirm('Remettre titres, limites et choix par défaut ?')){cfg=JSON.parse(JSON.stringify(DEF));S('cfg',cfg)}}
+ else return;view()});
+document.addEventListener('input',ev=>{const t=ev.target,D=t.dataset;
+ if(D.n){const e=ent(),v=t.value.trim();if(v==='')delete e.v[D.n];else e.v[D.n]=v;S('rel',data);const f=room().f.find(x=>x.id===D.n);t.closest('.card').classList.toggle('bad',lim(f,v)===1);live()}
+ else if(D.cm){const e=ent();e.c[D.cm]=t.value;S('rel',data)}
+ else if(D.rn){cfg[D.rn].n=t.value;S('cfg',cfg)}
+ else if(D.fl){const[i,j]=D.fl.split('.');cfg[i].f[j].l=t.value;S('cfg',cfg)}
+ else if(D.fo){const[i,j]=D.fo.split('.');cfg[i].f[j].o=t.value.split(',').map(x=>x.trim()).filter(Boolean);S('cfg',cfg)}
+ else if(D.fm){const[i,j,k]=D.fm.split('.');cfg[i].f[j][k]=t.value.trim();S('cfg',cfg)}});
+function live(){const r=room(),cv=calc(ent().v);r.f.filter(f=>f.t==='x').forEach(f=>{const el=document.querySelector(`[data-id="${f.id}"]`);if(!el)return;el.querySelector('b').textContent=cv[f.id]??'—';el.classList.remove('bad','good');if(f.max!==''&&cv[f.id]!=null)el.classList.add(lim(f,cv[f.id])===1?'bad':'good')});head()}
+//XL-START
+function crc32(b){let t=crc32.t;if(!t){t=crc32.t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}let r=-1;for(let i=0;i<b.length;i++)r=t[(r^b[i])&255]^(r>>>8);return(r^-1)>>>0}
+function zip(files){const enc=new TextEncoder(),parts=[],cd=[],u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>>24&255];let off=0;
+ files.forEach(([name,txt])=>{const nb=enc.encode(name),d=enc.encode(txt),crc=crc32(d);
+  const lh=[0x50,0x4b,3,4,...u16(20),...u16(0),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0)];
+  parts.push(new Uint8Array(lh),nb,d);
+  cd.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off),...nb]));
+  off+=lh.length+nb.length+d.length});
+ const cs=cd.reduce((a,x)=>a+x.length,0);
+ return new Blob([...parts,...cd,new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cs),...u32(off),0,0])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const colL=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-1-m)/26}return s};
+const XE=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+function shXml(sh){const W=sh.rows[0].length;return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="34" customWidth="1"/><col min="2" max="'+W+'" width="12" customWidth="1"/></cols><sheetData>'+sh.rows.map((r,i)=>'<row r="'+(i+1)+'"'+(sh.ht[i]?' ht="'+sh.ht[i]+'" customHeight="1"':'')+'>'+r.map((x,j)=>{const[v,st]=Array.isArray(x)?x:[x],a=colL(j)+(i+1),sa=st?' s="'+st+'"':'';return v===''||v==null?(st?'<c r="'+a+'"'+sa+'/>':''):typeof v==='number'?'<c r="'+a+'"'+sa+'><v>'+v+'</v></c>':'<c r="'+a+'"'+sa+' t="inlineStr"><is><t xml:space="preserve">'+XE(v)+'</t></is></c>'}).join('')+'</row>').join('')+'</sheetData>'+(sh.mg.length?'<mergeCells count="'+sh.mg.length+'">'+sh.mg.map(m=>'<mergeCell ref="'+m+'"/>').join('')+'</mergeCells>':'')+'</worksheet>'}
+const STY='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E1F2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/><xf numFmtId="14" fontId="1" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+function mkXlsx(sh){const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P='http://schemas.openxmlformats.org/package/2006/relationships';
+ return zip([['[Content_Types].xml',H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sh.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>'],
+ ['_rels/.rels',H+'<Relationships xmlns="'+P+'"><Relationship Id="rId1" Type="'+R+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+ ['xl/workbook.xml',H+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="'+R+'"><sheets>'+sh.map((s,i)=>'<sheet name="'+XE(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>'],
+ ['xl/_rels/workbook.xml.rels',H+'<Relationships xmlns="'+P+'">'+sh.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+R+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rIdS" Type="'+R+'/styles" Target="styles.xml"/></Relationships>'],
+ ['xl/styles.xml',STY],
+ ...sh.map((s,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',shXml(s)])])}
+//XL-END
+const MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+function monthSheet(y,mo){const z=v=>String(v).padStart(2,'0'),pre=y+'-'+z(mo+1)+'-',days=[];
+ for(let d=1;d<=new Date(y,mo+1,0).getDate();d++){const k=pre+z(d),w=new Date(y,mo,d).getDay(),e=data[k],has=e&&(Object.keys(e.v).length||Object.values(e.c).some(Boolean));if((w>0&&w<6)||has)days.push([k,d])}
+ const W=1+2*Math.max(days.length,1),rows=[],ht={},mg=[],vc=i=>1+2*i;
+ const row=(lab,ls,fs)=>{const r=new Array(W).fill(['',fs]);r[0]=[lab,ls];rows.push(r);return r};
+ const dr=row('DATE',2,2);days.forEach(([k,d],i)=>dr[vc(i)]=[Math.round(Date.UTC(y,mo,d)/864e5)+25569,1]);
+ cfg.forEach(r=>{row(r.n,2,2);r.f.forEach(f=>{const q=row(f.l,0,0);days.forEach(([k],i)=>{const e=data[k];if(!e)return;const v=f.t==='x'?calc(e.v)[f.id]:e.v[f.id];if(v!=null&&v!=='')q[vc(i)]=[f.t==='c'?v:(num(v)??v),0]})})});
+ row('Commentaires',2,2);
+ cfg.forEach(r=>{const q=row(r.n,4,3);rows.length&&(ht[rows.length-1]=62);days.forEach(([k],i)=>{const t=data[k]?.c[r.id];if(t)q[vc(i)]=[t,3];const n=rows.length;mg.push(colL(vc(i))+n+':'+colL(vc(i)+1)+n)})});
+ return{name:MOIS[mo],rows,ht,mg}}
+async function exp(){const y=+st.d.slice(0,4);
+ if(!Object.keys(data).some(k=>k.startsWith(y+'-')&&(Object.keys(data[k].v).length||Object.values(data[k].c).some(Boolean)))){alert('Aucun relevé à exporter pour '+y+'.');return}
+ const blob=mkXlsx(MOIS.map((_,m)=>monthSheet(y,m))),fn='Adoucisseurs_'+y+'.xlsx';
+ let dl=null;try{dl=window.claude&&await claude.use('downloads')}catch(e){}
+ if(dl){try{await dl.save({filename:fn,data:blob})}catch(e){if(e&&e.code!=='declined')alert('Export impossible : '+(e.message||e.code))}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(()=>{});
+view();
+</script></body></html>
