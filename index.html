@@ -20,9 +20,10 @@ button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
 .sp{flex:1}
 main{display:flex;gap:12px;padding:12px;align-items:flex-start}
 nav{display:flex;flex-direction:column;gap:6px;width:190px;flex:none;position:sticky;top:76px}
-nav button{text-align:left;position:relative}
+nav button{text-align:left;position:relative;padding-right:44px}
 nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-nav i{position:absolute;right:8px;top:50%;margin-top:-5px;width:10px;height:10px;border-radius:50%;background:var(--ko)}
+nav i{position:absolute;right:36px;top:50%;margin-top:-5px;width:10px;height:10px;border-radius:50%;background:var(--ko)}
+nav b{position:absolute;right:8px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;border:2px solid #fff;font-size:13px;line-height:18px;text-align:center;font-weight:700}
 section{flex:1;min-width:0}
 h2{margin:0 0 10px;font-size:20px;display:flex;gap:10px;align-items:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
@@ -87,9 +88,10 @@ function lim(f,x){if(x==null||x==='')return 0;const v=num(x);if(v==null)return 0
 function hint(f){const a=f.min!==''&&f.min!=null,b=f.max!==''&&f.max!=null;return a&&b?f.min+' – '+f.max:b?'max '+f.max:a?'min '+f.min:''}
 function room(){return cfg.find(r=>r.id===st.r)||cfg[0]}
 function bad(r,e){const cv=calc(e.v);return r.f.some(f=>{const x=f.t==='x'?cv[f.id]:e.v[f.id];return f.t==='c'?x==='Défaut':f.t!=='c'&&lim(f,x)===1})}
+function done(r,e){return r.f.every(f=>f.t==='x'||(e.v[f.id]!==undefined&&e.v[f.id]!==''))}
 function head(){const d=pd(st.d);$('dt').textContent=d.toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const e=data[st.d]||{v:{},c:{}};
- $('nav').innerHTML=cfg.map(r=>`<button data-r="${r.id}" class="${r.id===st.r?'on':''}">${esc(r.n)}${bad(r,e)?'<i></i>':''}</button>`).join('')}
+ $('nav').innerHTML=cfg.map(r=>`<button data-r="${r.id}" class="${r.id===st.r?'on':''}">${esc(r.n)}${bad(r,e)?'<i></i>':''}${done(r,e)?'<b>✓</b>':''}</button>`).join('')}
 function view(){head();if(st.set)return settings();
  const r=room(),e=ent(),p=prev(),cv=calc(e.v);
  let h=`<h2>${esc(r.n)}`+(r.f.some(f=>f.t==='c'&&f.o.includes('Ok'))?'<button data-all="1">Tout « Ok »</button>':'')+`</h2>`;
@@ -115,7 +117,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  else if(D.rs){if(confirm('Remettre titres, limites et choix par défaut ?')){cfg=JSON.parse(JSON.stringify(DEF));S('cfg',cfg)}}
  else return;view()});
 document.addEventListener('input',ev=>{const t=ev.target,D=t.dataset;
- if(D.n){const e=ent(),v=t.value.trim();if(v==='')delete e.v[D.n];else e.v[D.n]=v;S('rel',data);const f=room().f.find(x=>x.id===D.n);t.closest('.card').classList.toggle('bad',lim(f,v)===1);live()}
+ if(D.n){const e=ent();let v=t.value.trim();if(/^[.,]/.test(v)){v='0'+v;t.value=v}if(v==='')delete e.v[D.n];else e.v[D.n]=v;S('rel',data);const f=room().f.find(x=>x.id===D.n);t.closest('.card').classList.toggle('bad',lim(f,v)===1);live()}
  else if(D.cm){const e=ent();e.c[D.cm]=t.value;S('rel',data)}
  else if(D.rn){cfg[D.rn].n=t.value;S('cfg',cfg)}
  else if(D.fl){const[i,j]=D.fl.split('.');cfg[i].f[j].l=t.value;S('cfg',cfg)}
@@ -162,5 +164,7 @@ async function exp(){const y=+st.d.slice(0,4);
  if(dl){try{await dl.save({filename:fn,data:blob})}catch(e){if(e&&e.code!=='declined')alert('Export impossible : '+(e.message||e.code))}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let hid=Date.now();const tod=()=>{if(Date.now()-hid>12e4&&st.d!==iso(new Date())){st.d=iso(new Date());st.set=false;view()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else tod()});
 view();
 </script></body></html>
