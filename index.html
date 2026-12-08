@@ -79,7 +79,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&
 const $=id=>document.getElementById(id);
 const ent=()=>data[st.d]||(data[st.d]={v:{},c:{}});
 function prev(){const k=Object.keys(data).filter(x=>x<st.d&&Object.keys(data[x].v).length).sort();return k.length?data[k[k.length-1]]:null}
-function num(x){const v=parseFloat(String(x).replace(',','.'));return isNaN(v)?null:v}
+function num(x){const v=parseFloat(String(x).replace(/\s/g,'').replace(',','.'));return isNaN(v)?null:v}
+function fmt(x){const s=String(x??''),m=s.match(/^(-?)(\d+)([.,]\d*)?$/);return m?m[1]+m[2].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(m[3]||''):s}
 function calc(v){const l=num(v.cl),t=num(v.ct),p=num(v.ph);const o={};
  if(l!=null&&t!=null)o.cc=Math.round((t-l)*100)/100;
  if(l!=null&&p!=null){const k=Math.floor(p*10+1e-9)/10,r=TAB.find(x=>Math.abs(x[0]-k)<.01);if(r)o.ca=Math.round(l*r[1])/100}
@@ -98,7 +99,7 @@ function view(){head();if(st.set)return settings();
  h+='<div class="grid">'+r.f.map(f=>{const id=f.id,hi=hint(f);let y=f.t==='x'?(p?calc(p.v)[id]:null):p?.v[id];y=y==null||y===''?'—':y;
   if(f.t==='x'){const cls=f.max!==''&&f.max!=null&&cv[id]!=null?(lim(f,cv[id])===1?'bad':'good'):'';return`<div class="card calc ${cls}" data-id="${id}"><label>${esc(f.l)}</label><b>${cv[id]??'—'}</b><small>Hier : ${y}${hi?' · '+hi:''}</small></div>`}
   if(f.t==='c')return`<div class="card ${e.v[id]==='Défaut'?'bad':''}"><label>${esc(f.l)}</label><div class="ch">${f.o.map(o=>`<button data-c="${id}" data-o="${esc(o)}" class="${e.v[id]===o?'on':''} ${o==='Défaut'?'df':/^ok/i.test(o)?'ok':''}">${esc(o)}</button>`).join('')}</div><small>Hier : ${esc(y)}</small></div>`;
-  const q=lim(f,e.v[id]);return`<div class="card ${q===1?'bad':''}" data-id="${id}"><label>${esc(f.l)}</label><input inputmode="decimal" data-n="${id}" value="${esc(e.v[id]??'')}"><small>Hier : ${esc(y)}${hi?' · '+hi:''}</small></div>`}).join('')+'</div>';
+  const q=lim(f,e.v[id]);return`<div class="card ${q===1?'bad':''}" data-id="${id}"><label>${esc(f.l)}</label><input inputmode="decimal" data-n="${id}" value="${esc(fmt(e.v[id]??''))}"><small>Hier : ${esc(fmt(y))}${hi?' · '+hi:''}</small></div>`}).join('')+'</div>';
  h+=`<div class="cm"><b>Commentaire — ${esc(r.n)}</b><textarea data-cm="${r.id}" placeholder="Remarque, intervention, problème…">${esc(e.c[r.id]||'')}</textarea>${p&&p.c[r.id]?`<small style="color:var(--mu)">Hier : ${esc(p.c[r.id])}</small>`:''}</div>`;
  $('bd').innerHTML=h}
 function settings(){let h='<h2>Réglages</h2><div class="set"><small>Modifie les titres, limites (min / max) et les choix (séparés par des virgules). Les changements sont enregistrés tout de suite.</small>';
@@ -117,7 +118,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  else if(D.rs){if(confirm('Remettre titres, limites et choix par défaut ?')){cfg=JSON.parse(JSON.stringify(DEF));S('cfg',cfg)}}
  else return;view()});
 document.addEventListener('input',ev=>{const t=ev.target,D=t.dataset;
- if(D.n){const e=ent();let v=t.value.trim();if(/^[.,]/.test(v)){v='0'+v;t.value=v}if(v==='')delete e.v[D.n];else e.v[D.n]=v;S('rel',data);const f=room().f.find(x=>x.id===D.n);t.closest('.card').classList.toggle('bad',lim(f,v)===1);live()}
+ if(D.n){const e=ent();let v=t.value.replace(/\s/g,'');if(/^[.,]/.test(v))v='0'+v;{const pos=t.selectionStart??t.value.length,k=t.value.slice(0,pos).replace(/\s/g,'').length+(/^\s*[.,]/.test(t.value)?1:0),f=fmt(v);if(f!==t.value){t.value=f;let c=0,p=0;while(p<f.length&&c<k){if(f[p]!==' ')c++;p++}try{t.setSelectionRange(p,p)}catch(_){}}}if(v==='')delete e.v[D.n];else e.v[D.n]=v;S('rel',data);const f=room().f.find(x=>x.id===D.n);t.closest('.card').classList.toggle('bad',lim(f,v)===1);live()}
  else if(D.cm){const e=ent();e.c[D.cm]=t.value;S('rel',data)}
  else if(D.rn){cfg[D.rn].n=t.value;S('cfg',cfg)}
  else if(D.fl){const[i,j]=D.fl.split('.');cfg[i].f[j].l=t.value;S('cfg',cfg)}
