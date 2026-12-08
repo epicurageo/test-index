@@ -1,8 +1,9 @@
-const CACHE='releves-v4';
+const CACHE='releves-v5';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(u=>fetch(u,{cache:'reload'}).then(r=>{if(!r.ok)throw new Error(u);return c.put(u,r)})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
- e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>{
-  const net=fetch(e.request).then(r=>{if(r&&r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp))}return r}).catch(()=>hit||caches.match('index.html'));
-  return hit||net}))});
+ e.respondWith((async()=>{const c=await caches.open(CACHE);
+  try{const r=await Promise.race([fetch(e.request.url,{cache:'no-cache'}),new Promise((_,j)=>setTimeout(()=>j(new Error('t')),4000))]);
+   if(r&&r.ok)c.put(e.request,r.clone());return r}
+  catch(_){return (await c.match(e.request,{ignoreSearch:true}))||(await c.match('index.html'))||Response.error()}})())});
