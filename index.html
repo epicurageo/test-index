@@ -55,10 +55,19 @@ textarea{width:100%;min-height:90px;font:inherit;padding:10px;border:1px solid v
 .dif{color:var(--mu)}.dif.neg{color:var(--ko);font-weight:600}
 .sec{margin:18px 0 8px;font-size:17px;color:var(--mu)}
 .card label{white-space:pre-line}
+.fl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.fl select,.fl input{font:inherit;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)}.fl input[type=number]{width:80px}.fl button.on{background:var(--ac);color:#fff}
+.gc{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin:0 0 12px;overflow:hidden}
+.gh{display:flex;gap:10px;align-items:center;padding:10px 12px;font-size:17px}.gh .tag{background:var(--bd);border-radius:8px;padding:2px 8px;font-size:14px}.gh span:last-child{margin-left:auto;font-weight:700}
+.gh.red{background:var(--kob);border-left:6px solid var(--ko)}.gh.org{background:rgba(232,137,12,.18);border-left:6px solid var(--wa)}.gh.ok{border-left:6px solid var(--ok)}.gh.arret{border-left:6px solid var(--mu)}
+.pc{padding:10px 12px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:6px}.pc.ok,.pc.arret{opacity:.75}
+.sm{font-size:14px;color:var(--mu)}.sm.neg,.neg{color:var(--ko)}
+.sm input[type=date],.ga input[type=date]{font:inherit;padding:4px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx)}
+.ga{padding:10px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--bd)}
+.ub{background:var(--card);border:1px dashed var(--bd);border-radius:10px;padding:8px 12px;margin-bottom:12px}
 </style></head><body>
 <header id="hd"></header>
 <main id="mw"><nav id="nav"></nav><section id="bd"></section></main>
-<div id="menu"><div class="logo">Geo <b>B</b></div><button class="mbtn" data-go="ad">Relevés AD</button><button class="mbtn" data-go="idx">Index</button><div class="ver">Version 6 · 9 déc. 2026</div></div>
+<div id="menu"><div class="logo">Geo <b>B</b></div><button class="mbtn" data-go="ad">Relevés AD</button><button class="mbtn" data-go="idx">Index</button><button class="mbtn" data-go="cta">CTA</button><div class="ver">Version 7 · 10 déc. 2026</div></div>
 <script>
 const TAB=[[6.8,83.5],[6.9,80.1],[7,76.2],[7.1,71.8],[7.2,66.9],[7.3,61.6],[7.4,56],[7.5,50.3],[7.6,46],[7.7,39],[7.8,33.7],[7.9,28.7],[8,24.3]];
 const OK=['Ok','Ok (Reset)','Défaut'];
@@ -111,7 +120,7 @@ function view(){head();if(st.set)return settings();
 function settings(){let h='<h2>Réglages</h2><div class="set"><small>Modifie les titres, limites (min / max) et les choix (séparés par des virgules). Les changements sont enregistrés tout de suite.</small>';
  cfg.forEach((r,i)=>{h+=`<h3><input class="l" data-rn="${i}" value="${esc(r.n)}"></h3>`;
  r.f.forEach((f,j)=>{h+=`<div class="row"><input class="l" data-fl="${i}.${j}" value="${esc(f.l)}">`+(f.t==='c'?`<input class="o" data-fo="${i}.${j}" value="${esc(f.o.join(','))}">`:`<input class="n" data-fm="${i}.${j}.min" placeholder="min" value="${esc(f.min)}"><input class="n" data-fm="${i}.${j}.max" placeholder="max" value="${esc(f.max)}">`)+'</div>'})});
- h+='<p><button data-rs="1">Remettre les réglages d’origine</button> <button class="p" data-back="1">Terminer</button></p><small>Version 6 · 9 déc. 2026</small></div>';$('bd').innerHTML=h}
+ h+='<p><button data-rs="1">Remettre les réglages d’origine</button> <button class="p" data-back="1">Terminer</button></p><small>Version 7 · 10 déc. 2026</small></div>';$('bd').innerHTML=h}
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const D=b.dataset;
  if(b.id==='pv'||b.id==='nx'){const d=pd(st.d);d.setDate(d.getDate()+(b.id==='pv'?-1:1));st.d=iso(d)}
  else if(b.id==='td')st.d=iso(new Date());
@@ -144,7 +153,7 @@ function zip(files){const enc=new TextEncoder(),parts=[],cd=[],u16=v=>[v&255,v>>
 const colL=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-1-m)/26}return s};
 const XE=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 function shXml(sh){const W=sh.rows[0].length;return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0">'+(()=>{const[x,y]=sh.fz||[1,1];return '<pane xSplit="'+x+'" ySplit="'+y+'" topLeftCell="'+colL(x)+(y+1)+'" activePane="bottomRight" state="frozen"/>'})()+'</sheetView></sheetViews><cols><col min="1" max="1" width="'+(sh.a||34)+'" customWidth="1"/><col min="2" max="'+W+'" width="12" customWidth="1"/></cols><sheetData>'+sh.rows.map((r,i)=>'<row r="'+(i+1)+'"'+(sh.ht[i]?' ht="'+sh.ht[i]+'" customHeight="1"':'')+'>'+r.map((x,j)=>{const[v,st]=Array.isArray(x)?x:[x],a=colL(j)+(i+1),sa=st?' s="'+st+'"':'';return v===''||v==null?(st?'<c r="'+a+'"'+sa+'/>':''):typeof v==='number'?'<c r="'+a+'"'+sa+'><v>'+v+'</v></c>':'<c r="'+a+'"'+sa+' t="inlineStr"><is><t xml:space="preserve">'+XE(v)+'</t></is></c>'}).join('')+'</row>').join('')+'</sheetData>'+(sh.mg.length?'<mergeCells count="'+sh.mg.length+'">'+sh.mg.map(m=>'<mergeCell ref="'+m+'"/>').join('')+'</mergeCells>':'')+'</worksheet>'}
-const STY='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E1F2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/><xf numFmtId="14" fontId="1" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+const STY='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E1F2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/><xf numFmtId="14" fontId="1" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf numFmtId="9" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
 function mkXlsx(sh){const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P='http://schemas.openxmlformats.org/package/2006/relationships';
  return zip([['[Content_Types].xml',H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sh.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>'],
  ['_rels/.rels',H+'<Relationships xmlns="'+P+'"><Relationship Id="rId1" Type="'+R+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
@@ -188,7 +197,7 @@ function iview(){inav();const m=ix[ik(st.y,st.mo)]||{v:{},d:''},p=ix[pk()]||{v:{
  IX.forEach(s=>{if(s.t)h+=`<h3 class="sec">${esc(s.t)}</h3>`;h+='<div class="grid">'+s.f.map(f=>{const v=m.v[f.id],pv=p.v[f.id],e=ec(pv,v);return`<div class="card"><label>${esc(f.l)} <span style="color:var(--mu);font-weight:400">(${esc(f.u)})</span></label><div class="row2"><input inputmode="decimal" data-xi="${f.id}" value="${esc(fmt(v??''))}"><button class="sl" data-sl="${f.id}">/</button></div><small>Mois d’avant : ${esc(fmt(pv??'—'))}</small><small class="dif${e.neg?' neg':''}">${e.t}</small></div>`}).join('')+'</div>'});
  $('bd').innerHTML=h}
 function show(){const mn=st.m==='menu';$('menu').style.display=mn?'flex':'none';$('hd').style.display=mn?'none':'flex';$('mw').style.display=mn?'none':'flex';
- if(st.m==='ad'){hdAD();view()}else if(st.m==='idx'){hdIdx();iview()}}
+ if(st.m==='ad'){hdAD();view()}else if(st.m==='idx'){hdIdx();iview()}else if(st.m==='cta'){hdCta();cview()}}
 function go(m){if(m==='menu'){if(typeof history!=='undefined'&&history.state&&history.state.m){history.back();return}st.m='menu';show();return}st.m=m;try{history.pushState({m},'')}catch(_){}show()}
 if(window.addEventListener)window.addEventListener('popstate',e=>{st.m=(e.state&&e.state.m)||'menu';show()});
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const D=b.dataset;
@@ -212,5 +221,84 @@ async function xidx(){const y=st.y;if(!Object.keys(ix).some(k=>k.startsWith(y+'-
   s.f.forEach(f=>{const r=[[f.l,3],[f.u,0]];for(let i=0;i<12;i++){const v=g(i).v[f.id];r.push(v==null||v===''?['',0]:isn(v)?[num(v),5]:[v,0])}rows.push(r)})});
  const dr=[['Date de relever',4],['',0]];for(let i=0;i<12;i++){const d=g(i).d;dr.push(d?[Math.round(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5)+25569,6]:['',0])}rows.push(dr);
  await dlf('Index_'+y+'.xlsx',mkXlsx([{name:'Index',rows,ht:{},mg,a:30,fz:[2,2]}]))}
+const CTAH=["", "Mois", "Sur", "Date", "Bloc", "Service", "GP/GE", "Type", "Model", "", "Qté", "Stock", "Info"];
+let ct=L('cta',null);if(ct){ct.cfg=ct.cfg||{thr:80,win:3};ct.hist=ct.hist||[]}
+const sc=()=>S('cta',ct),td=()=>iso(new Date()),fd=x=>x?pd(x).toLocaleDateString('fr-BE'):'—';
+const addM=(x,k)=>{const d=pd(x);d.setMonth(d.getMonth()+k);return iso(d)};
+const dmo=x=>{const a=pd(x),b=new Date();let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;return m};
+const act=x=>x.sur!==1000,pc=x=>dmo(x.d)/x.sur,stt=x=>!act(x)?'arret':pc(x)>=1?'red':pc(x)>=ct.cfg.thr/100?'org':'ok',
+ gk=x=>[x.bloc,x.srv,x.gp].join('¦'),bk=x=>String(x||'').toUpperCase().replace(/\s+/g,'').replace(/-2$/,'').replace(/(LW|LP)$/,''),
+ bel=x=>x.ty==='Courroie'?ct.belts.find(b=>bk(b.ref)===bk(x.dm)):null,
+ pn=x=>x.ty==='Courroie'?'Courroie '+(x.dm||'(réf ?)'):[x.ty,x.cl,x.dm].filter(Boolean).join(' '),
+ isV=x=>!['Commandé','Stock','Local'].includes(x.st),inW=x=>act(x)&&x.ty!=='Courroie'&&addM(x.d,x.sur)<=addM(td(),ct.cfg.win),
+ opt=(v,cur,l)=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`,todo=x=>['red','org'].includes(stt(x));
+function evt(a,xs,fn,l){const e={t:Date.now(),a,l,it:[]};xs.forEach(x=>{const o={id:x.id,d:x.d,st:x.st,cmd:x.cmd||''};fn(x,o);e.it.push(o)});ct.hist.push(e);if(ct.hist.length>100)ct.hist.shift();sc();cview()}
+const rp=(xs,d)=>evt('r',xs,(x,o)=>{x.d=d;if(x.ty!=='Courroie'){x.st='Vide';x.cmd=''}else{const b=bel(x);if(b&&b.qty!=null&&x.q){o.b=b.ref;o.n=Math.min(b.qty,x.q);b.qty-=o.n}}},xs.length>1?xs.length+' pièces · '+xs[0].srv:pn(xs[0])+' · '+xs[0].srv);
+function undo(){const e=ct.hist.pop();if(!e)return;e.it.forEach(o=>{const x=ct.items.find(i=>i.id===o.id);if(!x)return;x.d=o.d;x.st=o.st;x.cmd=o.cmd;if(o.b){const b=ct.belts.find(z=>z.ref===o.b);if(b)b.qty=(b.qty||0)+o.n}});sc();cview()}
+function bulk(k,f,t){ct.items.filter(x=>inW(x)&&[x.ty,x.cl,x.dm].join('|')===k&&f(x)).forEach(x=>{x.st=t;x.cmd=t==='Commandé'?td():''});sc();cview()}
+function hdCta(){$('hd').innerHTML='<button data-go="menu">⌂ Menu</button><div class="date">CTA</div><span class="sp"></span><button id="cim">⬆ Importer</button><button class="p" id="cix">⬇ Export Excel</button>'}
+function cnav(){const n=ct.items.filter(x=>stt(x)==='red').length;$('nav').innerHTML=[['rep','À remplacer'+(n?' ('+n+')':'')],['cmd','À commander'],['bel','Courroies (stock)'],['his','Historique']].map(([k,l])=>`<button data-ct="${k}" class="${k===st.t?'on':''}">${l}</button>`).join('')}
+function prow(x){const s=stt(x),b=bel(x),cb=x.ty==='Courroie';
+ let h=`<div class="pc ${s}"><div><b>${esc(pn(x))}</b>${x.q?' ×'+x.q:''}</div>`;
+ h+=act(x)?`<div class="sm">Remplacé le <input type="date" data-cd="${x.id}" value="${x.d}"> · ${dmo(x.d)}/${x.sur} mois · échéance ${fd(addM(x.d,x.sur))}</div>`:`<div class="sm">À l’arrêt${x.info?' — '+esc(x.info):''}</div>`;
+ if(cb)h+=`<div class="sm${b&&b.qty>=(x.q||1)?'':' neg'}">${b?'Stock : '+(b.qty??'?'):'⚠ pas dans le stock courroies'}</div>`;
+ else h+='<div class="ch">'+['Vide','Commandé','Stock','Local'].map(v=>`<button class="${(x.st||'Vide')===v?'on':''}" data-cs="${x.id}|${v}">${v}${v==='Commandé'&&x.st===v&&x.cmd?' '+fd(x.cmd).slice(0,5):''}</button>`).join('')+'</div>';
+ if(x.info&&act(x))h+=`<div class="sm"><i>${esc(x.info)}</i></div>`;
+ if(act(x))h+=`<button class="p" data-cr="${x.id}">✔ Remplacé aujourd’hui</button>`;
+ return h+'</div>'}
+function crep(){const f=st.cf,bl=[...new Set(ct.items.map(x=>x.bloc))].sort(),gr={};
+ ct.items.filter(x=>(!f.bloc||x.bloc===f.bloc)&&(!f.gp||x.gp===f.gp)&&(!f.typ||(f.typ==='C')===(x.ty==='Courroie'))).forEach(x=>(gr[gk(x)]=gr[gk(x)]||[]).push(x));
+ let G=Object.values(gr).map(a=>{const w=a.filter(act),m=w.length?Math.max(...w.map(pc)):-1;return{a,m,s:w.length?(m>=1?'red':m>=ct.cfg.thr/100?'org':'ok'):'arret',due:a.filter(todo)}});
+ G=G.filter(g=>f.vue==='tout'||(f.vue==='arret'?g.s==='arret':g.due.length)).sort((p,q)=>q.m-p.m);
+ let h=`<div class="fl"><select data-cf="vue">${opt('faire',f.vue,'À faire')}${opt('tout',f.vue,'Tout')}${opt('arret',f.vue,'À l’arrêt')}</select><select data-cf="bloc">${opt('',f.bloc,'Tous blocs')}${bl.map(b=>opt(b,f.bloc,b)).join('')}</select><select data-cf="gp">${opt('',f.gp,'GP + GE')}${opt('GP',f.gp,'GP')}${opt('GE',f.gp,'GE')}</select><select data-cf="typ">${opt('',f.typ,'Filtres + courroies')}${opt('F',f.typ,'Filtres')}${opt('C',f.typ,'Courroies')}</select><label>Bientôt dès <input type="number" data-thr value="${ct.cfg.thr}" min="1" max="100"> %</label></div>`;
+ const l=ct.hist[ct.hist.length-1];if(l)h+=`<div class="ub">Dernière action : ${esc(l.l)} <button data-undo="1">↶ Annuler</button></div>`;
+ h+=G.length?G.map(g=>{const x=g.a[0],k=esc(gk(x));return`<div class="gc"><div class="gh ${g.s}"><b>${esc(x.bloc)} · ${esc(x.srv)}</b><span class="tag">${esc(x.gp)}</span><span>${g.m>=0?Math.round(g.m*100)+' %':'arrêt'}</span></div>${g.a.sort((p,q)=>(act(q)?pc(q):-1)-(act(p)?pc(p):-1)).map(prow).join('')}${g.due.length?`<div class="ga"><button class="p" data-cg="${k}">✔ Remplacer les ${g.due.length} pièce(s) à faire aujourd’hui</button><label>ou à la date <input type="date" data-gd="${k}"></label></div>`:''}</div>`}).join(''):'<p>Rien à afficher avec ces filtres.</p>';
+ $('bd').innerHTML=h}
+function ccmd(){const M={};ct.items.filter(inW).forEach(x=>{const k=[x.ty,x.cl,x.dm].join('|');(M[k]=M[k]||{k,n:pn(x),a:[]}).a.push(x)});
+ return Object.values(M).map(m=>{const q=f=>m.a.filter(f).reduce((s,x)=>s+(x.q||1),0);return Object.assign(m,{need:q(()=>1),vide:q(isV),cm:q(x=>x.st==='Commandé'),have:q(x=>x.st==='Stock'||x.st==='Local')})}).sort((a,b)=>b.vide-a.vide||b.need-a.need)}
+function vcmd(){const M=ccmd(),w=ct.cfg.win;
+ let h=`<h2>À commander</h2><div class="fl"><label>Filtres à remplacer dans les <input type="number" data-wn value="${w}" min="0" max="60"> mois</label>${[1,3,6,12].map(k=>`<button data-win="${k}" class="${k===w?'on':''}">${k}</button>`).join('')}</div>`;
+ const txt=M.filter(m=>m.vide>0).map(m=>m.vide+' × '+m.n+'  ('+[...new Set(m.a.filter(isV).map(x=>x.srv+' '+x.gp))].join(', ')+')').join('\n');
+ h+=M.length?M.map(m=>`<div class="gc"><div class="gh ${m.vide?'red':'ok'}"><b>${esc(m.n)}</b><span>À commander : ${m.vide}</span></div><div class="pc"><div class="sm">Besoin ${m.need} · commandé ${m.cm} · en stock/local ${m.have}</div>${m.a.map(x=>`<div class="sm">${esc(x.bloc)} ${esc(x.srv)} ${esc(x.gp)} ×${x.q||1} — échéance ${fd(addM(x.d,x.sur))} — ${esc(x.st||'Vide')}${x.st==='Commandé'&&x.cmd?' le '+fd(x.cmd):''}</div>`).join('')}</div><div class="ga">${m.vide?`<button class="p" data-co="${esc(m.k)}">Marquer commandé</button>`:''}${m.cm?`<button data-rc="${esc(m.k)}">Reçu → Stock</button>`:''}</div></div>`).join(''):'<p>Aucun filtre à remplacer sur cette période.</p>';
+ $('bd').innerHTML=h+`<h3 class="sec">Liste à commander</h3><textarea readonly rows="6">${esc(txt||'Rien à commander.')}</textarea><p><button data-cp="1">Copier la liste</button></p>`}
+function vbel(){let h='<h2>Stock courroies</h2><div class="grid">'+ct.belts.map((b,i)=>`<div class="card ${b.qty!=null&&b.qty<=(b.min||0)?'bad':''}"><label>${esc(b.ref)} <button class="sl" data-bd="${i}">✕</button></label><div class="row2"><button class="sl" data-bp="${i}|-1">−</button><input type="number" data-bq="${i}" value="${b.qty??''}" min="0"><button class="sl" data-bp="${i}|1">+</button></div><small>Alerte si ≤ <input type="number" data-bm="${i}" value="${b.min||0}" min="0" style="width:70px"></small></div>`).join('')+'</div>';
+ const ms=ct.items.filter(x=>x.ty==='Courroie'&&act(x)&&!bel(x));
+ h+='<h3 class="sec">Courroies utilisées mais absentes du stock</h3>'+(ms.length?ms.map(x=>`<div class="sm neg">${esc(x.dm||'(sans référence)')} — ${esc(x.bloc)} ${esc(x.srv)} ${esc(x.gp)} — ${dmo(x.d)}/${x.sur} mois</div>`).join(''):'<p>Aucune.</p>');
+ $('bd').innerHTML=h+'<h3 class="sec">Ajouter une référence</h3><div class="row2"><input id="nbr" placeholder="Référence"><input id="nbq" type="number" placeholder="Qté" min="0" style="max-width:100px"><button class="p" data-ba="1">Ajouter</button></div>'}
+function vhis(){const H=[...ct.hist].reverse();$('bd').innerHTML='<h2>Historique</h2>'+(H.length?'<p><button data-undo="1">↶ Annuler la dernière action</button></p>'+H.map(e=>`<div class="sm">${new Date(e.t).toLocaleString('fr-BE')} — ${esc(e.l)}</div>`).join(''):'<p>Aucune action enregistrée.</p>')}
+function cview(){if(!ct){$('nav').innerHTML='';$('bd').innerHTML='<h2>CTA</h2><p>Aucune donnée. Appuie sur « ⬆ Importer » et choisis le fichier <b>CTA_a_importer.json</b>.</p>';return}
+ st.t=st.t||'rep';st.cf=st.cf||{vue:'faire',bloc:'',gp:'',typ:''};cnav();({rep:crep,cmd:vcmd,bel:vbel,his:vhis})[st.t]()}
+document.addEventListener('click',ev=>{if(st.m!=='cta')return;const b=ev.target.closest('button');if(!b)return;const D=b.dataset,it=i=>ct.items.find(x=>x.id===i);
+ if(D.ct){st.t=D.ct;cview()}
+ else if(D.cr)rp([it(D.cr)],td())
+ else if(D.cg){const xs=ct.items.filter(x=>gk(x)===D.cg&&todo(x));if(xs.length)rp(xs,td())}
+ else if(D.cs){const[i,v]=D.cs.split('|'),x=it(i);x.st=v;x.cmd=v==='Commandé'?td():'';sc();cview()}
+ else if(D.undo)undo()
+ else if(D.win){ct.cfg.win=+D.win;sc();cview()}
+ else if(D.co)bulk(D.co,isV,'Commandé')
+ else if(D.rc)bulk(D.rc,x=>x.st==='Commandé','Stock')
+ else if(D.cp){try{navigator.clipboard.writeText(document.querySelector('#bd textarea').value);alert('Liste copiée.')}catch(_){}}
+ else if(D.bp){const[i,k]=D.bp.split('|'),z=ct.belts[+i];z.qty=Math.max(0,(z.qty||0)+ +k);sc();cview()}
+ else if(D.bd!==undefined){if(confirm('Supprimer cette référence du stock ?')){ct.belts.splice(+D.bd,1);sc();cview()}}
+ else if(D.ba){const r=$('nbr').value.trim(),q=$('nbq').value;if(r){ct.belts.push({ref:r,qty:q===''?null:+q,min:1});sc();cview()}}
+ else if(b.id==='cim'){if(!ct||confirm('Remplacer toutes les données CTA par celles du fichier ?'))pickC()}
+ else if(b.id==='cix')xcta()});
+document.addEventListener('change',ev=>{const t=ev.target,D=t.dataset;if(st.m!=='cta'||!ct)return;
+ if(D.cf){st.cf[D.cf]=t.value;cview()}
+ else if(D.thr!==undefined){ct.cfg.thr=Math.min(100,Math.max(1,+t.value||80));sc();cview()}
+ else if(D.wn!==undefined){ct.cfg.win=Math.max(0,+t.value||0);sc();cview()}
+ else if(D.cd&&t.value){const x=ct.items.find(i=>i.id===D.cd);if(x&&x.d!==t.value)evt('d',[x],y=>{y.d=t.value},'Date modifiée · '+pn(x)+' · '+x.srv)}
+ else if(D.gd&&t.value){const xs=ct.items.filter(x=>gk(x)===D.gd&&todo(x));if(xs.length&&confirm('Appliquer le '+fd(t.value)+' à '+xs.length+' pièce(s) ?'))rp(xs,t.value);else cview()}});
+document.addEventListener('input',ev=>{const t=ev.target,D=t.dataset;if(st.m!=='cta'||!ct)return;
+ if(D.bq!==undefined){const z=ct.belts[+D.bq];z.qty=t.value===''?null:Math.max(0,+t.value);sc();t.closest('.card').classList.toggle('bad',z.qty!=null&&z.qty<=(z.min||0))}
+ else if(D.bm!==undefined){ct.belts[+D.bm].min=Math.max(0,+t.value||0);sc()}});
+function pickC(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.format!=='geob-cta-v1')throw 0;ct={items:j.items,belts:j.belts,hist:[],cfg:{thr:80,win:3}};sc();alert(j.items.length+' pièces importées.');cview()}catch(e){alert('Fichier non reconnu.')}};r.readAsText(f)};i.click()}
+async function xcta(){if(!ct){alert('Aucune donnée CTA.');return}
+ const ser=d=>Math.round(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5)+25569,rows=[CTAH.map(h=>[h,2])];
+ [...ct.items].sort((a,b)=>a.r-b.r).forEach(x=>rows.push([[act(x)?dmo(x.d)/x.sur:'',7],[dmo(x.d),0],[x.sur,0],[ser(x.d),6],[x.bloc,0],[x.srv,0],[x.gp,0],[x.ty,0],[x.cl||'',0],[x.dm||'',0],[x.q??'',0],[x.st==='Commandé'?'Cde':x.st||'',0],[x.info||'',0]]));
+ const r2=[['À commander','Type','Classe','Dimensions','Besoin','Commandé','Stock/Local','CTA'].map(h=>[h,2])];
+ ccmd().forEach(m=>{const x=m.a[0];r2.push([[m.vide,0],[x.ty,0],[x.cl||'',0],[x.dm||'',0],[m.need,0],[m.cm,0],[m.have,0],[[...new Set(m.a.map(y=>y.bloc+' '+y.srv+' '+y.gp))].join(', '),0]])});
+ const r3=[['Référence','Quantité','Alerte ≤'].map(h=>[h,2])];ct.belts.forEach(b=>r3.push([[b.ref,0],[b.qty??'',0],[b.min??'',0]]));
+ await dlf('CTA_'+td()+'.xlsx',mkXlsx([{name:'CTA Data',rows,ht:{},mg:[],a:12,fz:[1,1]},{name:'À commander',rows:r2,ht:{},mg:[],a:22},{name:'Stock',rows:r3,ht:{},mg:[],a:22}]))}
 show();
 </script></body></html>
