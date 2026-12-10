@@ -64,10 +64,20 @@ textarea{width:100%;min-height:90px;font:inherit;padding:10px;border:1px solid v
 .sm input[type=date],.ga input[type=date]{font:inherit;padding:4px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx)}
 .ga{padding:10px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--bd)}
 .ub{background:var(--card);border:1px dashed var(--bd);border-radius:10px;padding:8px 12px;margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.tile{display:block;text-align:left;background:var(--card);border:1px solid var(--bd);border-left:8px solid var(--ok);border-radius:14px;padding:12px 14px;width:100%;min-height:auto}
+.tile.org{border-left-color:var(--wa)}.tile.red{border-left-color:var(--ko)}.tile.arret{border-left-color:var(--mu);opacity:.8}
+.tile .th{display:block;font-weight:700;font-size:18px;margin-bottom:6px}
+.tl{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.tl .tag{background:var(--bd);border-radius:8px;padding:2px 8px;font-size:14px;font-weight:700}
+.gg{display:inline-block;flex:1;min-width:90px;max-width:240px;height:12px;border-radius:6px;background:var(--bd);overflow:hidden}.gg i{display:block;height:100%;border-radius:6px}
+.pp{font-size:15px;min-width:44px}.pls{display:flex;gap:4px;flex-wrap:wrap}
+.pl{font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff}.pl.v{background:var(--ko)}.pl.c{background:#2f6fdf}.pl.s{background:var(--ok)}.pl.o{background:var(--mu)}
+.bt{font-size:16px;color:var(--ko)}.ref{background:var(--bd);border-radius:6px;padding:2px 8px;font-weight:700}
+.gh .gg{flex:1}
 </style></head><body>
 <header id="hd"></header>
 <main id="mw"><nav id="nav"></nav><section id="bd"></section></main>
-<div id="menu"><div class="logo">Geo <b>B</b></div><button class="mbtn" data-go="ad">Relevés AD</button><button class="mbtn" data-go="idx">Index</button><button class="mbtn" data-go="cta">CTA</button><div class="ver">Version 7 · 10 déc. 2026</div></div>
+<div id="menu"><div class="logo">Geo <b>B</b></div><button class="mbtn" data-go="ad">Relevés AD</button><button class="mbtn" data-go="idx">Index</button><button class="mbtn" data-go="cta">CTA</button><div class="ver">Version 8 · 10 déc. 2026</div></div>
 <script>
 const TAB=[[6.8,83.5],[6.9,80.1],[7,76.2],[7.1,71.8],[7.2,66.9],[7.3,61.6],[7.4,56],[7.5,50.3],[7.6,46],[7.7,39],[7.8,33.7],[7.9,28.7],[8,24.3]];
 const OK=['Ok','Ok (Reset)','Défaut'];
@@ -120,7 +130,7 @@ function view(){head();if(st.set)return settings();
 function settings(){let h='<h2>Réglages</h2><div class="set"><small>Modifie les titres, limites (min / max) et les choix (séparés par des virgules). Les changements sont enregistrés tout de suite.</small>';
  cfg.forEach((r,i)=>{h+=`<h3><input class="l" data-rn="${i}" value="${esc(r.n)}"></h3>`;
  r.f.forEach((f,j)=>{h+=`<div class="row"><input class="l" data-fl="${i}.${j}" value="${esc(f.l)}">`+(f.t==='c'?`<input class="o" data-fo="${i}.${j}" value="${esc(f.o.join(','))}">`:`<input class="n" data-fm="${i}.${j}.min" placeholder="min" value="${esc(f.min)}"><input class="n" data-fm="${i}.${j}.max" placeholder="max" value="${esc(f.max)}">`)+'</div>'})});
- h+='<p><button data-rs="1">Remettre les réglages d’origine</button> <button class="p" data-back="1">Terminer</button></p><small>Version 7 · 10 déc. 2026</small></div>';$('bd').innerHTML=h}
+ h+='<p><button data-rs="1">Remettre les réglages d’origine</button> <button class="p" data-back="1">Terminer</button></p><small>Version 8 · 10 déc. 2026</small></div>';$('bd').innerHTML=h}
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const D=b.dataset;
  if(b.id==='pv'||b.id==='nx'){const d=pd(st.d);d.setDate(d.getDate()+(b.id==='pv'?-1:1));st.d=iso(d)}
  else if(b.id==='td')st.d=iso(new Date());
@@ -198,8 +208,8 @@ function iview(){inav();const m=ix[ik(st.y,st.mo)]||{v:{},d:''},p=ix[pk()]||{v:{
  $('bd').innerHTML=h}
 function show(){const mn=st.m==='menu';$('menu').style.display=mn?'flex':'none';$('hd').style.display=mn?'none':'flex';$('mw').style.display=mn?'none':'flex';
  if(st.m==='ad'){hdAD();view()}else if(st.m==='idx'){hdIdx();iview()}else if(st.m==='cta'){hdCta();cview()}}
-function go(m){if(m==='menu'){if(typeof history!=='undefined'&&history.state&&history.state.m){history.back();return}st.m='menu';show();return}st.m=m;try{history.pushState({m},'')}catch(_){}show()}
-if(window.addEventListener)window.addEventListener('popstate',e=>{st.m=(e.state&&e.state.m)||'menu';show()});
+function go(m){if(m==='menu'){if(typeof history!=='undefined'&&history.state&&history.state.m){history.go(history.state.d?-2:-1);return}st.m='menu';show();return}st.m=m;try{history.pushState({m},'')}catch(_){}show()}
+if(window.addEventListener)window.addEventListener('popstate',e=>{st.m=(e.state&&e.state.m)||'menu';st.cd=(e.state&&e.state.d)||null;show()});
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const D=b.dataset;
  if(D.go)go(D.go);
  else if(b.id==='yp'||b.id==='yn'){st.y+=b.id==='yp'?-1:1;hdIdx();iview()}
@@ -237,22 +247,36 @@ const rp=(xs,d)=>evt('r',xs,(x,o)=>{x.d=d;if(x.ty!=='Courroie'){x.st='Vide';x.cm
 function undo(){const e=ct.hist.pop();if(!e)return;e.it.forEach(o=>{const x=ct.items.find(i=>i.id===o.id);if(!x)return;x.d=o.d;x.st=o.st;x.cmd=o.cmd;if(o.b){const b=ct.belts.find(z=>z.ref===o.b);if(b)b.qty=(b.qty||0)+o.n}});sc();cview()}
 function bulk(k,f,t){ct.items.filter(x=>inW(x)&&[x.ty,x.cl,x.dm].join('|')===k&&f(x)).forEach(x=>{x.st=t;x.cmd=t==='Commandé'?td():''});sc();cview()}
 function hdCta(){$('hd').innerHTML='<button data-go="menu">⌂ Menu</button><div class="date">CTA</div><span class="sp"></span><button id="cim">⬆ Importer</button><button class="p" id="cix">⬇ Export Excel</button>'}
-function cnav(){const n=ct.items.filter(x=>stt(x)==='red').length;$('nav').innerHTML=[['rep','À remplacer'+(n?' ('+n+')':'')],['cmd','À commander'],['bel','Courroies (stock)'],['his','Historique']].map(([k,l])=>`<button data-ct="${k}" class="${k===st.t?'on':''}">${l}</button>`).join('')}
-function prow(x){const s=stt(x),b=bel(x),cb=x.ty==='Courroie';
- let h=`<div class="pc ${s}"><div><b>${esc(pn(x))}</b>${x.q?' ×'+x.q:''}</div>`;
- h+=act(x)?`<div class="sm">Remplacé le <input type="date" data-cd="${x.id}" value="${x.d}"> · ${dmo(x.d)}/${x.sur} mois · échéance ${fd(addM(x.d,x.sur))}</div>`:`<div class="sm">À l’arrêt${x.info?' — '+esc(x.info):''}</div>`;
+function cnav(){const n=ct.items.filter(x=>stt(x)==='red').length;$('nav').innerHTML=[['dash','Tableau de bord'+(n?' ('+n+')':'')],['cmd','À commander'],['bel','Courroies (stock)'],['his','Historique']].map(([k,l])=>`<button data-ct="${k}" class="${k===st.t?'on':''}">${l}</button>`).join('')}
+const hue=p=>Math.round(120*(1-Math.min(Math.max(p,0),1))),
+ gg=p=>`<span class="gg"><i style="width:${Math.round(Math.min(Math.max(p,0),1)*100)}%;background:hsl(${hue(p)},75%,42%)"></i></span>`,SC={Vide:'v',Commandé:'c',Stock:'s',Local:'s'};
+const lines=a=>{const r={};a.forEach(x=>(r[x.gp||'—']=r[x.gp||'—']||[]).push(x));return Object.entries(r).sort((p,q)=>p[0]<q[0]?1:-1)};
+function ls(a){const F=a.filter(x=>x.ty!=='Courroie'),B=a.filter(x=>x.ty==='Courroie'),fa=F.filter(act),base=fa.length?fa:B.filter(act),m=base.length?Math.max(...base.map(pc)):-1;return{m,tf:F.filter(todo),tb:B.filter(todo),s:m<0?'arret':m>=1?'red':m>=ct.cfg.thr/100?'org':'ok'}}
+function pills(xs){const c={};xs.forEach(x=>{const k=x.st||'Vide';c[k]=(c[k]||0)+1});return['Vide','Commandé','Stock','Local'].filter(k=>c[k]).map(k=>`<span class="pl ${SC[k]}">${k} ${c[k]}</span>`).join('')}
+function prow(x){const s=stt(x),b=bel(x),cb=x.ty==='Courroie',p=act(x)?pc(x):-1;
+ let h=`<div class="pc ${s}"><div><b>${esc(x.ty)}</b> <span class="ref">${esc(cb?(x.dm||'(réf ?)'):[x.cl,x.dm].filter(Boolean).join(' · '))}</span>${x.q?' ×'+x.q:''}</div>`;
+ if(p>=0)h+=`<div class="tl">${gg(p)}<span class="sm">${dmo(x.d)}/${x.sur} mois · ${Math.round(p*100)} %</span></div>`;
+ h+=act(x)?`<div class="sm">Remplacé le <input type="date" data-cd="${x.id}" value="${x.d}"> · échéance ${fd(addM(x.d,x.sur))}</div>`:`<div class="sm">À l’arrêt${x.info?' — '+esc(x.info):''}</div>`;
  if(cb)h+=`<div class="sm${b&&b.qty>=(x.q||1)?'':' neg'}">${b?'Stock : '+(b.qty??'?'):'⚠ pas dans le stock courroies'}</div>`;
  else h+='<div class="ch">'+['Vide','Commandé','Stock','Local'].map(v=>`<button class="${(x.st||'Vide')===v?'on':''}" data-cs="${x.id}|${v}">${v}${v==='Commandé'&&x.st===v&&x.cmd?' '+fd(x.cmd).slice(0,5):''}</button>`).join('')+'</div>';
  if(x.info&&act(x))h+=`<div class="sm"><i>${esc(x.info)}</i></div>`;
  if(act(x))h+=`<button class="p" data-cr="${x.id}">✔ Remplacé aujourd’hui</button>`;
  return h+'</div>'}
-function crep(){const f=st.cf,bl=[...new Set(ct.items.map(x=>x.bloc))].sort(),gr={};
- ct.items.filter(x=>(!f.bloc||x.bloc===f.bloc)&&(!f.gp||x.gp===f.gp)&&(!f.typ||(f.typ==='C')===(x.ty==='Courroie'))).forEach(x=>(gr[gk(x)]=gr[gk(x)]||[]).push(x));
- let G=Object.values(gr).map(a=>{const w=a.filter(act),m=w.length?Math.max(...w.map(pc)):-1;return{a,m,s:w.length?(m>=1?'red':m>=ct.cfg.thr/100?'org':'ok'):'arret',due:a.filter(todo)}});
- G=G.filter(g=>f.vue==='tout'||(f.vue==='arret'?g.s==='arret':g.due.length)).sort((p,q)=>q.m-p.m);
- let h=`<div class="fl"><select data-cf="vue">${opt('faire',f.vue,'À faire')}${opt('tout',f.vue,'Tout')}${opt('arret',f.vue,'À l’arrêt')}</select><select data-cf="bloc">${opt('',f.bloc,'Tous blocs')}${bl.map(b=>opt(b,f.bloc,b)).join('')}</select><select data-cf="gp">${opt('',f.gp,'GP + GE')}${opt('GP',f.gp,'GP')}${opt('GE',f.gp,'GE')}</select><select data-cf="typ">${opt('',f.typ,'Filtres + courroies')}${opt('F',f.typ,'Filtres')}${opt('C',f.typ,'Courroies')}</select><label>Bientôt dès <input type="number" data-thr value="${ct.cfg.thr}" min="1" max="100"> %</label></div>`;
+function openD(k){st.cd=k;try{history.pushState({m:'cta',d:k},'')}catch(_){}cview();try{scrollTo(0,0)}catch(_){}}
+function backD(){if(typeof history!=='undefined'&&history.state&&history.state.d)history.back();else{st.cd=null;cview()}}
+function cdet(){const[bl,sv]=st.cd.split('¦'),a=ct.items.filter(x=>x.bloc===bl&&x.srv===sv);
+ let h=`<p><button data-cb="1">← Tableau de bord</button></p><h2>${esc(bl)} · ${esc(sv)}</h2>`;
+ lines(a).forEach(([gp,xs])=>{const l=ls(xs),k=esc([bl,sv,gp==='—'?'':gp].join('¦')),due=xs.filter(todo);
+  h+=`<div class="gc"><div class="gh ${l.s}"><span class="tag">${esc(gp)}</span><b>${esc(bl)} · ${esc(sv)}</b>${l.m>=0?gg(l.m):''}<span>${l.m>=0?Math.round(l.m*100)+' %':'arrêt'}</span></div>${xs.sort((p,q)=>(act(q)?pc(q):-1)-(act(p)?pc(p):-1)).map(prow).join('')}${due.length?`<div class="ga"><button class="p" data-cg="${k}">✔ Remplacer les ${due.length} pièce(s) à faire aujourd’hui</button><label>ou à la date <input type="date" data-gd="${k}"></label></div>`:''}</div>`});
+ $('bd').innerHTML=h}
+function cdash(){if(st.cd)return cdet();const f=st.cf,bl=[...new Set(ct.items.map(x=>x.bloc))].sort(),T={};
+ ct.items.filter(x=>!f.bloc||x.bloc===f.bloc).forEach(x=>(T[x.bloc+'¦'+x.srv]=T[x.bloc+'¦'+x.srv]||[]).push(x));
+ let G=Object.entries(T).map(([k,a])=>{const mm=Math.max(-1,...a.filter(act).map(pc));return{k,a,mm,due:a.some(todo),stop:a.every(x=>!act(x)),s:mm<0?'arret':mm>=1?'red':mm>=ct.cfg.thr/100?'org':'ok'}});
+ const nr=G.filter(g=>g.s==='red').length,no=G.filter(g=>g.s==='org').length;
+ G=G.filter(g=>f.vue==='tout'||(f.vue==='arret'?g.stop:g.due)).sort((p,q)=>q.mm-p.mm);
+ let h=`<div class="fl"><select data-cf="vue">${opt('tout',f.vue,'Toutes les CTA')}${opt('faire',f.vue,'À faire')}${opt('arret',f.vue,'À l’arrêt')}</select><select data-cf="bloc">${opt('',f.bloc,'Tous blocs')}${bl.map(b=>opt(b,f.bloc,b)).join('')}</select><label>Bientôt dès <input type="number" data-thr value="${ct.cfg.thr}" min="1" max="100"> %</label></div><div class="sm" style="margin-bottom:10px">${nr} CTA à remplacer · ${no} bientôt</div>`;
  const l=ct.hist[ct.hist.length-1];if(l)h+=`<div class="ub">Dernière action : ${esc(l.l)} <button data-undo="1">↶ Annuler</button></div>`;
- h+=G.length?G.map(g=>{const x=g.a[0],k=esc(gk(x));return`<div class="gc"><div class="gh ${g.s}"><b>${esc(x.bloc)} · ${esc(x.srv)}</b><span class="tag">${esc(x.gp)}</span><span>${g.m>=0?Math.round(g.m*100)+' %':'arrêt'}</span></div>${g.a.sort((p,q)=>(act(q)?pc(q):-1)-(act(p)?pc(p):-1)).map(prow).join('')}${g.due.length?`<div class="ga"><button class="p" data-cg="${k}">✔ Remplacer les ${g.due.length} pièce(s) à faire aujourd’hui</button><label>ou à la date <input type="date" data-gd="${k}"></label></div>`:''}</div>`}).join(''):'<p>Rien à afficher avec ces filtres.</p>';
+ h+=G.length?'<div class="tiles">'+G.map(g=>{const[bl2,sv]=g.k.split('¦');return`<button class="tile ${g.s}" data-td="${esc(g.k)}"><span class="th">${esc(bl2)} · ${esc(sv)}</span>${lines(g.a).map(([gp,xs])=>{const z=ls(xs);return`<span class="tl"><span class="tag">${esc(gp)}</span>${z.m>=0?gg(z.m)+'<b class="pp">'+Math.round(z.m*100)+'%</b>':'<span class="sm">à l’arrêt</span>'}<span class="pls">${z.tf.length?pills(z.tf):(z.m>=0?'<span class="pl o">RAS</span>':'')}</span>${z.tb.length?'<span class="bt">⚙</span>':''}</span>`}).join('')}</button>`}).join('')+'</div>':'<p>Rien à afficher avec ces filtres.</p>';
  $('bd').innerHTML=h}
 function ccmd(){const M={};ct.items.filter(inW).forEach(x=>{const k=[x.ty,x.cl,x.dm].join('|');(M[k]=M[k]||{k,n:pn(x),a:[]}).a.push(x)});
  return Object.values(M).map(m=>{const q=f=>m.a.filter(f).reduce((s,x)=>s+(x.q||1),0);return Object.assign(m,{need:q(()=>1),vide:q(isV),cm:q(x=>x.st==='Commandé'),have:q(x=>x.st==='Stock'||x.st==='Local')})}).sort((a,b)=>b.vide-a.vide||b.need-a.need)}
@@ -267,9 +291,11 @@ function vbel(){let h='<h2>Stock courroies</h2><div class="grid">'+ct.belts.map(
  $('bd').innerHTML=h+'<h3 class="sec">Ajouter une référence</h3><div class="row2"><input id="nbr" placeholder="Référence"><input id="nbq" type="number" placeholder="Qté" min="0" style="max-width:100px"><button class="p" data-ba="1">Ajouter</button></div>'}
 function vhis(){const H=[...ct.hist].reverse();$('bd').innerHTML='<h2>Historique</h2>'+(H.length?'<p><button data-undo="1">↶ Annuler la dernière action</button></p>'+H.map(e=>`<div class="sm">${new Date(e.t).toLocaleString('fr-BE')} — ${esc(e.l)}</div>`).join(''):'<p>Aucune action enregistrée.</p>')}
 function cview(){if(!ct){$('nav').innerHTML='';$('bd').innerHTML='<h2>CTA</h2><p>Aucune donnée. Appuie sur « ⬆ Importer » et choisis le fichier <b>CTA_a_importer.json</b>.</p>';return}
- st.t=st.t||'rep';st.cf=st.cf||{vue:'faire',bloc:'',gp:'',typ:''};cnav();({rep:crep,cmd:vcmd,bel:vbel,his:vhis})[st.t]()}
+ st.t=st.t||'dash';st.cf=st.cf||{vue:'tout',bloc:''};cnav();({dash:cdash,cmd:vcmd,bel:vbel,his:vhis})[st.t]()}
 document.addEventListener('click',ev=>{if(st.m!=='cta')return;const b=ev.target.closest('button');if(!b)return;const D=b.dataset,it=i=>ct.items.find(x=>x.id===i);
- if(D.ct){st.t=D.ct;cview()}
+ if(D.td)openD(D.td);
+ else if(D.cb)backD();
+ else if(D.ct){st.t=D.ct;st.cd=null;cview()}
  else if(D.cr)rp([it(D.cr)],td())
  else if(D.cg){const xs=ct.items.filter(x=>gk(x)===D.cg&&todo(x));if(xs.length)rp(xs,td())}
  else if(D.cs){const[i,v]=D.cs.split('|'),x=it(i);x.st=v;x.cmd=v==='Commandé'?td():'';sc();cview()}
