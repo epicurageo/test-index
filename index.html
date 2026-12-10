@@ -74,10 +74,11 @@ textarea{width:100%;min-height:90px;font:inherit;padding:10px;border:1px solid v
 .pl{font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff}.pl.v{background:var(--ko)}.pl.c{background:#2f6fdf}.pl.s{background:var(--ok)}.pl.o{background:var(--mu)}
 .bt{font-size:16px;color:var(--ko)}.ref{background:var(--bd);border-radius:6px;padding:2px 8px;font-weight:700}
 .gh .gg{flex:1}
+.run{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.run button.on{background:var(--ok);color:#fff;border-color:var(--ok)}.run button.off.on{background:var(--mu);border-color:var(--mu)}
 </style></head><body>
 <header id="hd"></header>
 <main id="mw"><nav id="nav"></nav><section id="bd"></section></main>
-<div id="menu"><div class="logo">Geo <b>B</b></div><button class="mbtn" data-go="ad">Relevés AD</button><button class="mbtn" data-go="idx">Index</button><button class="mbtn" data-go="cta">CTA</button><div class="ver">Version 8 · 10 déc. 2026</div></div>
+<div id="menu"><div class="logo">Geo <b>B</b></div><button class="mbtn" data-go="ad">Relevés AD</button><button class="mbtn" data-go="idx">Index</button><button class="mbtn" data-go="cta">CTA</button><div class="ver">Version 9 · 10 déc. 2026</div></div>
 <script>
 const TAB=[[6.8,83.5],[6.9,80.1],[7,76.2],[7.1,71.8],[7.2,66.9],[7.3,61.6],[7.4,56],[7.5,50.3],[7.6,46],[7.7,39],[7.8,33.7],[7.9,28.7],[8,24.3]];
 const OK=['Ok','Ok (Reset)','Défaut'];
@@ -130,7 +131,7 @@ function view(){head();if(st.set)return settings();
 function settings(){let h='<h2>Réglages</h2><div class="set"><small>Modifie les titres, limites (min / max) et les choix (séparés par des virgules). Les changements sont enregistrés tout de suite.</small>';
  cfg.forEach((r,i)=>{h+=`<h3><input class="l" data-rn="${i}" value="${esc(r.n)}"></h3>`;
  r.f.forEach((f,j)=>{h+=`<div class="row"><input class="l" data-fl="${i}.${j}" value="${esc(f.l)}">`+(f.t==='c'?`<input class="o" data-fo="${i}.${j}" value="${esc(f.o.join(','))}">`:`<input class="n" data-fm="${i}.${j}.min" placeholder="min" value="${esc(f.min)}"><input class="n" data-fm="${i}.${j}.max" placeholder="max" value="${esc(f.max)}">`)+'</div>'})});
- h+='<p><button data-rs="1">Remettre les réglages d’origine</button> <button class="p" data-back="1">Terminer</button></p><small>Version 8 · 10 déc. 2026</small></div>';$('bd').innerHTML=h}
+ h+='<p><button data-rs="1">Remettre les réglages d’origine</button> <button class="p" data-back="1">Terminer</button></p><small>Version 9 · 10 déc. 2026</small></div>';$('bd').innerHTML=h}
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const D=b.dataset;
  if(b.id==='pv'||b.id==='nx'){const d=pd(st.d);d.setDate(d.getDate()+(b.id==='pv'?-1:1));st.d=iso(d)}
  else if(b.id==='td')st.d=iso(new Date());
@@ -236,7 +237,7 @@ let ct=L('cta',null);if(ct){ct.cfg=ct.cfg||{thr:80,win:3};ct.hist=ct.hist||[]}
 const sc=()=>S('cta',ct),td=()=>iso(new Date()),fd=x=>x?pd(x).toLocaleDateString('fr-BE'):'—';
 const addM=(x,k)=>{const d=pd(x);d.setMonth(d.getMonth()+k);return iso(d)};
 const dmo=x=>{const a=pd(x),b=new Date();let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;return m};
-const act=x=>x.sur!==1000,pc=x=>dmo(x.d)/x.sur,stt=x=>!act(x)?'arret':pc(x)>=1?'red':pc(x)>=ct.cfg.thr/100?'org':'ok',
+const act=x=>x.sur!==1000&&!x.off,pc=x=>dmo(x.d)/x.sur,stt=x=>!act(x)?'arret':pc(x)>=1?'red':pc(x)>=ct.cfg.thr/100?'org':'ok',
  gk=x=>[x.bloc,x.srv,x.gp].join('¦'),bk=x=>String(x||'').toUpperCase().replace(/\s+/g,'').replace(/-2$/,'').replace(/(LW|LP)$/,''),
  bel=x=>x.ty==='Courroie'?ct.belts.find(b=>bk(b.ref)===bk(x.dm)):null,
  pn=x=>x.ty==='Courroie'?'Courroie '+(x.dm||'(réf ?)'):[x.ty,x.cl,x.dm].filter(Boolean).join(' '),
@@ -244,7 +245,7 @@ const act=x=>x.sur!==1000,pc=x=>dmo(x.d)/x.sur,stt=x=>!act(x)?'arret':pc(x)>=1?'
  opt=(v,cur,l)=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`,todo=x=>['red','org'].includes(stt(x));
 function evt(a,xs,fn,l){const e={t:Date.now(),a,l,it:[]};xs.forEach(x=>{const o={id:x.id,d:x.d,st:x.st,cmd:x.cmd||''};fn(x,o);e.it.push(o)});ct.hist.push(e);if(ct.hist.length>100)ct.hist.shift();sc();cview()}
 const rp=(xs,d)=>evt('r',xs,(x,o)=>{x.d=d;if(x.ty!=='Courroie'){x.st='Vide';x.cmd=''}else{const b=bel(x);if(b&&b.qty!=null&&x.q){o.b=b.ref;o.n=Math.min(b.qty,x.q);b.qty-=o.n}}},xs.length>1?xs.length+' pièces · '+xs[0].srv:pn(xs[0])+' · '+xs[0].srv);
-function undo(){const e=ct.hist.pop();if(!e)return;e.it.forEach(o=>{const x=ct.items.find(i=>i.id===o.id);if(!x)return;x.d=o.d;x.st=o.st;x.cmd=o.cmd;if(o.b){const b=ct.belts.find(z=>z.ref===o.b);if(b)b.qty=(b.qty||0)+o.n}});sc();cview()}
+function undo(){const e=ct.hist.pop();if(!e)return;e.it.forEach(o=>{const x=ct.items.find(i=>i.id===o.id);if(!x)return;x.d=o.d;x.st=o.st;x.cmd=o.cmd;if(o.sur!==undefined){x.sur=o.sur;x.off=!!o.off}if(o.b){const b=ct.belts.find(z=>z.ref===o.b);if(b)b.qty=(b.qty||0)+o.n}});sc();cview()}
 function bulk(k,f,t){ct.items.filter(x=>inW(x)&&[x.ty,x.cl,x.dm].join('|')===k&&f(x)).forEach(x=>{x.st=t;x.cmd=t==='Commandé'?td():''});sc();cview()}
 function hdCta(){$('hd').innerHTML='<button data-go="menu">⌂ Menu</button><div class="date">CTA</div><span class="sp"></span><button id="cim">⬆ Importer</button><button class="p" id="cix">⬇ Export Excel</button>'}
 function cnav(){const n=ct.items.filter(x=>stt(x)==='red').length;$('nav').innerHTML=[['dash','Tableau de bord'+(n?' ('+n+')':'')],['cmd','À commander'],['bel','Courroies (stock)'],['his','Historique']].map(([k,l])=>`<button data-ct="${k}" class="${k===st.t?'on':''}">${l}</button>`).join('')}
@@ -262,10 +263,13 @@ function prow(x){const s=stt(x),b=bel(x),cb=x.ty==='Courroie',p=act(x)?pc(x):-1;
  if(x.info&&act(x))h+=`<div class="sm"><i>${esc(x.info)}</i></div>`;
  if(act(x))h+=`<button class="p" data-cr="${x.id}">✔ Remplacé aujourd’hui</button>`;
  return h+'</div>'}
+function setRun(xs,on){const ch=xs.filter(x=>on?!act(x):act(x));if(!ch.length)return;
+ if(!confirm(on?'Remettre cette CTA en marche ? Les dates de remplacement sont conservées.':'Mettre cette CTA à l’arrêt ? Elle ne sera plus comptée dans les retards ni dans les commandes.'))return;
+ evt('m',ch,(x,o)=>{o.sur=x.sur;o.off=x.off;if(on){x.off=false;if(x.sur===1000)x.sur=24}else x.off=true},(on?'En marche':'À l’arrêt')+' · '+xs[0].bloc+' '+xs[0].srv)}
 function openD(k){st.cd=k;try{history.pushState({m:'cta',d:k},'')}catch(_){}cview();try{scrollTo(0,0)}catch(_){}}
 function backD(){if(typeof history!=='undefined'&&history.state&&history.state.d)history.back();else{st.cd=null;cview()}}
 function cdet(){const[bl,sv]=st.cd.split('¦'),a=ct.items.filter(x=>x.bloc===bl&&x.srv===sv);
- let h=`<p><button data-cb="1">← Tableau de bord</button></p><h2>${esc(bl)} · ${esc(sv)}</h2>`;
+ let h=`<p class="run"><button data-cb="1">← Tableau de bord</button><button data-run="1" class="${a.every(act)?'on':''}">En marche</button><button data-run="0" class="off ${a.every(x=>!act(x))?'on':''}">À l’arrêt</button>${a.every(act)||a.every(x=>!act(x))?'':'<span class="sm">marche / arrêt mixte</span>'}</p><h2>${esc(bl)} · ${esc(sv)}</h2>`;
  lines(a).forEach(([gp,xs])=>{const l=ls(xs),k=esc([bl,sv,gp==='—'?'':gp].join('¦')),due=xs.filter(todo);
   h+=`<div class="gc"><div class="gh ${l.s}"><span class="tag">${esc(gp)}</span><b>${esc(bl)} · ${esc(sv)}</b>${l.m>=0?gg(l.m):''}<span>${l.m>=0?Math.round(l.m*100)+' %':'arrêt'}</span></div>${xs.sort((p,q)=>(act(q)?pc(q):-1)-(act(p)?pc(p):-1)).map(prow).join('')}${due.length?`<div class="ga"><button class="p" data-cg="${k}">✔ Remplacer les ${due.length} pièce(s) à faire aujourd’hui</button><label>ou à la date <input type="date" data-gd="${k}"></label></div>`:''}</div>`});
  $('bd').innerHTML=h}
@@ -276,7 +280,7 @@ function cdash(){if(st.cd)return cdet();const f=st.cf,bl=[...new Set(ct.items.ma
  G=G.filter(g=>f.vue==='tout'||(f.vue==='arret'?g.stop:g.due)).sort((p,q)=>q.mm-p.mm);
  let h=`<div class="fl"><select data-cf="vue">${opt('tout',f.vue,'Toutes les CTA')}${opt('faire',f.vue,'À faire')}${opt('arret',f.vue,'À l’arrêt')}</select><select data-cf="bloc">${opt('',f.bloc,'Tous blocs')}${bl.map(b=>opt(b,f.bloc,b)).join('')}</select><label>Bientôt dès <input type="number" data-thr value="${ct.cfg.thr}" min="1" max="100"> %</label></div><div class="sm" style="margin-bottom:10px">${nr} CTA à remplacer · ${no} bientôt</div>`;
  const l=ct.hist[ct.hist.length-1];if(l)h+=`<div class="ub">Dernière action : ${esc(l.l)} <button data-undo="1">↶ Annuler</button></div>`;
- h+=G.length?'<div class="tiles">'+G.map(g=>{const[bl2,sv]=g.k.split('¦');return`<button class="tile ${g.s}" data-td="${esc(g.k)}"><span class="th">${esc(bl2)} · ${esc(sv)}</span>${lines(g.a).map(([gp,xs])=>{const z=ls(xs);return`<span class="tl"><span class="tag">${esc(gp)}</span>${z.m>=0?gg(z.m)+'<b class="pp">'+Math.round(z.m*100)+'%</b>':'<span class="sm">à l’arrêt</span>'}<span class="pls">${z.tf.length?pills(z.tf):(z.m>=0?'<span class="pl o">RAS</span>':'')}</span>${z.tb.length?'<span class="bt">⚙</span>':''}</span>`}).join('')}</button>`}).join('')+'</div>':'<p>Rien à afficher avec ces filtres.</p>';
+ h+=G.length?'<div class="tiles">'+G.map(g=>{const[bl2,sv]=g.k.split('¦');return`<button class="tile ${g.s}" data-td="${esc(g.k)}"><span class="th">${esc(bl2)} · ${esc(sv)}${g.stop?' <span class="pl o">À l’arrêt</span>':''}</span>${lines(g.a).map(([gp,xs])=>{const z=ls(xs);return`<span class="tl"><span class="tag">${esc(gp)}</span>${z.m>=0?gg(z.m)+'<b class="pp">'+Math.round(z.m*100)+'%</b>':'<span class="sm">à l’arrêt</span>'}<span class="pls">${z.tf.length?pills(z.tf):(z.m>=0?'<span class="pl o">RAS</span>':'')}</span>${z.tb.length?'<span class="bt">⚙</span>':''}</span>`}).join('')}</button>`}).join('')+'</div>':'<p>Rien à afficher avec ces filtres.</p>';
  $('bd').innerHTML=h}
 function ccmd(){const M={};ct.items.filter(inW).forEach(x=>{const k=[x.ty,x.cl,x.dm].join('|');(M[k]=M[k]||{k,n:pn(x),a:[]}).a.push(x)});
  return Object.values(M).map(m=>{const q=f=>m.a.filter(f).reduce((s,x)=>s+(x.q||1),0);return Object.assign(m,{need:q(()=>1),vide:q(isV),cm:q(x=>x.st==='Commandé'),have:q(x=>x.st==='Stock'||x.st==='Local')})}).sort((a,b)=>b.vide-a.vide||b.need-a.need)}
@@ -295,6 +299,7 @@ function cview(){if(!ct){$('nav').innerHTML='';$('bd').innerHTML='<h2>CTA</h2><p
 document.addEventListener('click',ev=>{if(st.m!=='cta')return;const b=ev.target.closest('button');if(!b)return;const D=b.dataset,it=i=>ct.items.find(x=>x.id===i);
  if(D.td)openD(D.td);
  else if(D.cb)backD();
+ else if(D.run!==undefined&&st.cd){const[b1,s1]=st.cd.split('¦');setRun(ct.items.filter(x=>x.bloc===b1&&x.srv===s1),D.run==='1')}
  else if(D.ct){st.t=D.ct;st.cd=null;cview()}
  else if(D.cr)rp([it(D.cr)],td())
  else if(D.cg){const xs=ct.items.filter(x=>gk(x)===D.cg&&todo(x));if(xs.length)rp(xs,td())}
@@ -321,7 +326,7 @@ document.addEventListener('input',ev=>{const t=ev.target,D=t.dataset;if(st.m!=='
 function pickC(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.format!=='geob-cta-v1')throw 0;ct={items:j.items,belts:j.belts,hist:[],cfg:{thr:80,win:3}};sc();alert(j.items.length+' pièces importées.');cview()}catch(e){alert('Fichier non reconnu.')}};r.readAsText(f)};i.click()}
 async function xcta(){if(!ct){alert('Aucune donnée CTA.');return}
  const ser=d=>Math.round(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5)+25569,rows=[CTAH.map(h=>[h,2])];
- [...ct.items].sort((a,b)=>a.r-b.r).forEach(x=>rows.push([[act(x)?dmo(x.d)/x.sur:'',7],[dmo(x.d),0],[x.sur,0],[ser(x.d),6],[x.bloc,0],[x.srv,0],[x.gp,0],[x.ty,0],[x.cl||'',0],[x.dm||'',0],[x.q??'',0],[x.st==='Commandé'?'Cde':x.st||'',0],[x.info||'',0]]));
+ [...ct.items].sort((a,b)=>a.r-b.r).forEach(x=>rows.push([[act(x)?dmo(x.d)/x.sur:'',7],[dmo(x.d),0],[x.off?1000:x.sur,0],[ser(x.d),6],[x.bloc,0],[x.srv,0],[x.gp,0],[x.ty,0],[x.cl||'',0],[x.dm||'',0],[x.q??'',0],[x.st==='Commandé'?'Cde':x.st||'',0],[x.info||'',0]]));
  const r2=[['À commander','Type','Classe','Dimensions','Besoin','Commandé','Stock/Local','CTA'].map(h=>[h,2])];
  ccmd().forEach(m=>{const x=m.a[0];r2.push([[m.vide,0],[x.ty,0],[x.cl||'',0],[x.dm||'',0],[m.need,0],[m.cm,0],[m.have,0],[[...new Set(m.a.map(y=>y.bloc+' '+y.srv+' '+y.gp))].join(', '),0]])});
  const r3=[['Référence','Quantité','Alerte ≤'].map(h=>[h,2])];ct.belts.forEach(b=>r3.push([[b.ref,0],[b.qty??'',0],[b.min??'',0]]));
