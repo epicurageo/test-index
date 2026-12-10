@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Relevés techniques</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1f6feb">
+<meta name="theme-color" content="#0e0e10">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-maskable.png">
 <style>
 :root{--bg:#f3f5f8;--card:#fff;--tx:#1b2430;--mu:#6b7686;--bd:#d5dbe4;--ac:#1f6feb;--ok:#1a8f4c;--ko:#d93025;--wa:#e8890c;--okb:#e3f5ea;--kob:#fde8e6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--card:#1c222b;--tx:#e8ecf1;--mu:#93a0b2;--bd:#323b48;--ac:#5b9bff;--ok:#4cc380;--ko:#ff7066;--wa:#f0a540;--okb:#17301f;--kob:#3a1c1a}}
@@ -75,10 +75,11 @@ textarea{width:100%;min-height:90px;font:inherit;padding:10px;border:1px solid v
 .bt{font-size:16px;color:var(--ko)}.ref{background:var(--bd);border-radius:6px;padding:2px 8px;font-weight:700}
 .gh .gg{flex:1}
 .run{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.run button.on{background:var(--ok);color:#fff;border-color:var(--ok)}.run button.off.on{background:var(--mu);border-color:var(--mu)}
+img.logo{background:none;box-shadow:none;border-radius:0;width:min(250px,62vw);height:auto;display:block}
 </style></head><body>
 <header id="hd"></header>
 <main id="mw"><nav id="nav"></nav><section id="bd"></section></main>
-<div id="menu"><div class="logo">Geo <b>B</b></div><button class="mbtn" data-go="ad">Relevés AD</button><button class="mbtn" data-go="idx">Index</button><button class="mbtn" data-go="cta">CTA</button><div class="ver">Version 9 · 10 déc. 2026</div></div>
+<div id="menu"><img class="logo" src="icon-512.png" alt="Geo B"><button class="mbtn" data-go="ad">Relevés AD</button><button class="mbtn" data-go="idx">Index</button><button class="mbtn" data-go="cta">CTA</button><div class="ver">Version 10 · 10 déc. 2026</div></div>
 <script>
 const TAB=[[6.8,83.5],[6.9,80.1],[7,76.2],[7.1,71.8],[7.2,66.9],[7.3,61.6],[7.4,56],[7.5,50.3],[7.6,46],[7.7,39],[7.8,33.7],[7.9,28.7],[8,24.3]];
 const OK=['Ok','Ok (Reset)','Défaut'];
@@ -131,7 +132,7 @@ function view(){head();if(st.set)return settings();
 function settings(){let h='<h2>Réglages</h2><div class="set"><small>Modifie les titres, limites (min / max) et les choix (séparés par des virgules). Les changements sont enregistrés tout de suite.</small>';
  cfg.forEach((r,i)=>{h+=`<h3><input class="l" data-rn="${i}" value="${esc(r.n)}"></h3>`;
  r.f.forEach((f,j)=>{h+=`<div class="row"><input class="l" data-fl="${i}.${j}" value="${esc(f.l)}">`+(f.t==='c'?`<input class="o" data-fo="${i}.${j}" value="${esc(f.o.join(','))}">`:`<input class="n" data-fm="${i}.${j}.min" placeholder="min" value="${esc(f.min)}"><input class="n" data-fm="${i}.${j}.max" placeholder="max" value="${esc(f.max)}">`)+'</div>'})});
- h+='<p><button data-rs="1">Remettre les réglages d’origine</button> <button class="p" data-back="1">Terminer</button></p><small>Version 9 · 10 déc. 2026</small></div>';$('bd').innerHTML=h}
+ h+='<p><button data-rs="1">Remettre les réglages d’origine</button> <button class="p" data-back="1">Terminer</button></p><small>Version 10 · 10 déc. 2026</small></div>';$('bd').innerHTML=h}
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const D=b.dataset;
  if(b.id==='pv'||b.id==='nx'){const d=pd(st.d);d.setDate(d.getDate()+(b.id==='pv'?-1:1));st.d=iso(d)}
  else if(b.id==='td')st.d=iso(new Date());
@@ -263,15 +264,15 @@ function prow(x){const s=stt(x),b=bel(x),cb=x.ty==='Courroie',p=act(x)?pc(x):-1;
  if(x.info&&act(x))h+=`<div class="sm"><i>${esc(x.info)}</i></div>`;
  if(act(x))h+=`<button class="p" data-cr="${x.id}">✔ Remplacé aujourd’hui</button>`;
  return h+'</div>'}
-function setRun(xs,on){const ch=xs.filter(x=>on?!act(x):act(x));if(!ch.length)return;
- if(!confirm(on?'Remettre cette CTA en marche ? Les dates de remplacement sont conservées.':'Mettre cette CTA à l’arrêt ? Elle ne sera plus comptée dans les retards ni dans les commandes.'))return;
- evt('m',ch,(x,o)=>{o.sur=x.sur;o.off=x.off;if(on){x.off=false;if(x.sur===1000)x.sur=24}else x.off=true},(on?'En marche':'À l’arrêt')+' · '+xs[0].bloc+' '+xs[0].srv)}
+function setRun(xs,on,part){const who=part?'le '+part+' de cette CTA':'cette CTA';const ch=xs.filter(x=>on?!act(x):act(x));if(!ch.length)return;
+ if(!confirm(on?'Remettre '+who+' en marche ? Les dates de remplacement sont conservées.':'Mettre '+who+' à l’arrêt ? Les retards et les commandes ne seront plus comptés.'))return;
+ evt('m',ch,(x,o)=>{o.sur=x.sur;o.off=x.off;if(on){x.off=false;if(x.sur===1000)x.sur=24}else x.off=true},(on?'En marche':'À l’arrêt')+' · '+xs[0].bloc+' '+xs[0].srv+(part?' '+part:''))}
 function openD(k){st.cd=k;try{history.pushState({m:'cta',d:k},'')}catch(_){}cview();try{scrollTo(0,0)}catch(_){}}
 function backD(){if(typeof history!=='undefined'&&history.state&&history.state.d)history.back();else{st.cd=null;cview()}}
 function cdet(){const[bl,sv]=st.cd.split('¦'),a=ct.items.filter(x=>x.bloc===bl&&x.srv===sv);
  let h=`<p class="run"><button data-cb="1">← Tableau de bord</button><button data-run="1" class="${a.every(act)?'on':''}">En marche</button><button data-run="0" class="off ${a.every(x=>!act(x))?'on':''}">À l’arrêt</button>${a.every(act)||a.every(x=>!act(x))?'':'<span class="sm">marche / arrêt mixte</span>'}</p><h2>${esc(bl)} · ${esc(sv)}</h2>`;
  lines(a).forEach(([gp,xs])=>{const l=ls(xs),k=esc([bl,sv,gp==='—'?'':gp].join('¦')),due=xs.filter(todo);
-  h+=`<div class="gc"><div class="gh ${l.s}"><span class="tag">${esc(gp)}</span><b>${esc(bl)} · ${esc(sv)}</b>${l.m>=0?gg(l.m):''}<span>${l.m>=0?Math.round(l.m*100)+' %':'arrêt'}</span></div>${xs.sort((p,q)=>(act(q)?pc(q):-1)-(act(p)?pc(p):-1)).map(prow).join('')}${due.length?`<div class="ga"><button class="p" data-cg="${k}">✔ Remplacer les ${due.length} pièce(s) à faire aujourd’hui</button><label>ou à la date <input type="date" data-gd="${k}"></label></div>`:''}</div>`});
+  h+=`<div class="gc"><div class="gh ${l.s}"><span class="tag">${esc(gp)}</span><b>${esc(bl)} · ${esc(sv)}</b>${l.m>=0?gg(l.m):''}<span>${l.m>=0?Math.round(l.m*100)+' %':'arrêt'}</span></div><div class="run" style="padding:8px 12px"><button data-gr="${k}|1" class="${xs.every(act)?'on':''}">En marche</button><button data-gr="${k}|0" class="off ${xs.every(x=>!act(x))?'on':''}">À l’arrêt</button></div>${xs.sort((p,q)=>(act(q)?pc(q):-1)-(act(p)?pc(p):-1)).map(prow).join('')}${due.length?`<div class="ga"><button class="p" data-cg="${k}">✔ Remplacer les ${due.length} pièce(s) à faire aujourd’hui</button><label>ou à la date <input type="date" data-gd="${k}"></label></div>`:''}</div>`});
  $('bd').innerHTML=h}
 function cdash(){if(st.cd)return cdet();const f=st.cf,bl=[...new Set(ct.items.map(x=>x.bloc))].sort(),T={};
  ct.items.filter(x=>!f.bloc||x.bloc===f.bloc).forEach(x=>(T[x.bloc+'¦'+x.srv]=T[x.bloc+'¦'+x.srv]||[]).push(x));
@@ -300,6 +301,7 @@ document.addEventListener('click',ev=>{if(st.m!=='cta')return;const b=ev.target.
  if(D.td)openD(D.td);
  else if(D.cb)backD();
  else if(D.run!==undefined&&st.cd){const[b1,s1]=st.cd.split('¦');setRun(ct.items.filter(x=>x.bloc===b1&&x.srv===s1),D.run==='1')}
+ else if(D.gr&&st.cd){const[k2,v2]=D.gr.split('|'),xs2=ct.items.filter(x=>gk(x)===k2);setRun(xs2,v2==='1',xs2[0]&&xs2[0].gp)}
  else if(D.ct){st.t=D.ct;st.cd=null;cview()}
  else if(D.cr)rp([it(D.cr)],td())
  else if(D.cg){const xs=ct.items.filter(x=>gk(x)===D.cg&&todo(x));if(xs.length)rp(xs,td())}
