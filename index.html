@@ -76,10 +76,12 @@ textarea{width:100%;min-height:90px;font:inherit;padding:10px;border:1px solid v
 .gh .gg{flex:1}
 .run{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.run button.on{background:var(--ok);color:#fff;border-color:var(--ok)}.run button.off.on{background:var(--mu);border-color:var(--mu)}
 img.logo{background:none;box-shadow:none;border-radius:0;width:min(250px,62vw);height:auto;display:block}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g2 .card input{max-width:200px}
+.rg{display:inline-flex;gap:10px;margin-left:10px;padding:2px 10px;border-radius:14px;background:#1b2430;border:1px solid #3a4658;vertical-align:middle;font-weight:700;font-size:15px}.rg span{display:inline-flex;align-items:center;gap:2px}
 </style></head><body>
 <header id="hd"></header>
 <main id="mw"><nav id="nav"></nav><section id="bd"></section></main>
-<div id="menu"><img class="logo" src="icon-512.png" alt="Geo B"><button class="mbtn" data-go="ad">Relevés AD</button><button class="mbtn" data-go="idx">Index</button><button class="mbtn" data-go="cta">CTA</button><div class="ver">Version 10 · 10 déc. 2026</div></div>
+<div id="menu"><img class="logo" src="icon-512.png" alt="Geo B"><button class="mbtn" data-go="ad">Relevés AD</button><button class="mbtn" data-go="idx">Index</button><button class="mbtn" data-go="cta">CTA</button><div class="ver">Version 11 · 10 déc. 2026</div></div>
 <script>
 const TAB=[[6.8,83.5],[6.9,80.1],[7,76.2],[7.1,71.8],[7.2,66.9],[7.3,61.6],[7.4,56],[7.5,50.3],[7.6,46],[7.7,39],[7.8,33.7],[7.9,28.7],[8,24.3]];
 const OK=['Ok','Ok (Reset)','Défaut'];
@@ -120,19 +122,21 @@ function done(r,e){return r.f.every(f=>f.t==='x'||(e.v[f.id]!==undefined&&e.v[f.
 function head(){const d=pd(st.d);$('dt').textContent=d.toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const e=data[st.d]||{v:{},c:{}};
  $('nav').innerHTML=cfg.map(r=>`<button data-r="${r.id}" class="${r.id===st.r?'on':''}">${esc(r.n)}${bad(r,e)?'<i></i>':''}${done(r,e)?'<b>✓</b>':''}</button>`).join('')}
+const RG={ph:[['#ffffff',6]],cl:[['#3d9bff',6],['#2fd070',2]],ct:[['#ff5a52',3]]};
+const rg=id=>RG[id]?'<span class="rg">'+RG[id].map(([c,k])=>`<span style="color:${c}"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 2C12 2 5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-13-7-13z" fill="${c}"/></svg>x${k}</span>`).join('')+'</span>':'';
 function view(){head();if(st.set)return settings();
  const r=room(),e=ent(),p=prev(),cv=calc(e.v);
  let h=`<h2>${esc(r.n)}`+(r.f.some(f=>f.t==='c'&&f.o.includes('Ok'))?'<button data-all="1">Tout « Ok »</button>':'')+`</h2>`;
- h+='<div class="grid">'+r.f.map(f=>{const id=f.id,hi=hint(f);let y=f.t==='x'?(p?calc(p.v)[id]:null):p?.v[id];y=y==null||y===''?'—':y;
+ h+='<div class="grid g2">'+r.f.map(f=>{const id=f.id,hi=hint(f);let y=f.t==='x'?(p?calc(p.v)[id]:null):p?.v[id];y=y==null||y===''?'—':y;
   if(f.t==='x'){const cls=f.max!==''&&f.max!=null&&cv[id]!=null?(lim(f,cv[id])===1?'bad':'good'):'';return`<div class="card calc ${cls}" data-id="${id}"><label>${esc(f.l)}</label><b>${cv[id]??'—'}</b><small>Hier : ${y}${hi?' · '+hi:''}</small></div>`}
   if(f.t==='c')return`<div class="card ${e.v[id]==='Défaut'?'bad':''}"><label>${esc(f.l)}</label><div class="ch">${f.o.map(o=>`<button data-c="${id}" data-o="${esc(o)}" class="${e.v[id]===o?'on':''} ${o==='Défaut'?'df':/^ok/i.test(o)?'ok':''}">${esc(o)}</button>`).join('')}</div><small>Hier : ${esc(y)}</small></div>`;
-  const q=lim(f,e.v[id]);return`<div class="card ${q===1?'bad':''}" data-id="${id}"><label>${esc(f.l)}</label><input inputmode="decimal" data-n="${id}" value="${esc(fmt(e.v[id]??''))}"><small>Hier : ${esc(fmt(y))}${hi?' · '+hi:''}</small></div>`}).join('')+'</div>';
+  const q=lim(f,e.v[id]);return`<div class="card ${q===1?'bad':''}" data-id="${id}"><label>${esc(f.l)}${rg(id)}</label><input inputmode="decimal" data-n="${id}" value="${esc(fmt(e.v[id]??''))}"><small>Hier : ${esc(fmt(y))}${hi?' · '+hi:''}</small></div>`}).join('')+'</div>';
  h+=`<div class="cm"><b>Commentaire — ${esc(r.n)}</b><textarea data-cm="${r.id}" placeholder="Remarque, intervention, problème…">${esc(e.c[r.id]||'')}</textarea>${p&&p.c[r.id]?`<small style="color:var(--mu)">Hier : ${esc(p.c[r.id])}</small>`:''}</div>`;
  $('bd').innerHTML=h}
 function settings(){let h='<h2>Réglages</h2><div class="set"><small>Modifie les titres, limites (min / max) et les choix (séparés par des virgules). Les changements sont enregistrés tout de suite.</small>';
  cfg.forEach((r,i)=>{h+=`<h3><input class="l" data-rn="${i}" value="${esc(r.n)}"></h3>`;
  r.f.forEach((f,j)=>{h+=`<div class="row"><input class="l" data-fl="${i}.${j}" value="${esc(f.l)}">`+(f.t==='c'?`<input class="o" data-fo="${i}.${j}" value="${esc(f.o.join(','))}">`:`<input class="n" data-fm="${i}.${j}.min" placeholder="min" value="${esc(f.min)}"><input class="n" data-fm="${i}.${j}.max" placeholder="max" value="${esc(f.max)}">`)+'</div>'})});
- h+='<p><button data-rs="1">Remettre les réglages d’origine</button> <button class="p" data-back="1">Terminer</button></p><small>Version 10 · 10 déc. 2026</small></div>';$('bd').innerHTML=h}
+ h+='<p><button data-rs="1">Remettre les réglages d’origine</button> <button class="p" data-back="1">Terminer</button></p><small>Version 11 · 10 déc. 2026</small></div>';$('bd').innerHTML=h}
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const D=b.dataset;
  if(b.id==='pv'||b.id==='nx'){const d=pd(st.d);d.setDate(d.getDate()+(b.id==='pv'?-1:1));st.d=iso(d)}
  else if(b.id==='td')st.d=iso(new Date());
