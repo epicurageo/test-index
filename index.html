@@ -79,10 +79,11 @@ img.logo{background:none;box-shadow:none;border-radius:0;width:min(250px,62vw);h
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g2 .card input{max-width:200px}
 .rg{display:inline-flex;gap:10px;margin-left:10px;padding:2px 10px;border-radius:14px;background:#1b2430;border:1px solid #3a4658;vertical-align:middle;font-weight:700;font-size:15px}.rg span{display:inline-flex;align-items:center;gap:2px}
 .bkr{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}.bkr button{font-size:15px;padding:10px 14px}
+.bq{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bq b{font-size:20px;min-width:28px;text-align:center}.bq.neg b{color:var(--ko)}
 </style></head><body>
 <header id="hd"></header>
 <main id="mw"><nav id="nav"></nav><section id="bd"></section></main>
-<div id="menu"><img class="logo" src="icon-512.png" alt="Geo B"><button class="mbtn" data-go="ad">Relevés AD</button><button class="mbtn" data-go="idx">Index</button><button class="mbtn" data-go="cta">CTA</button><div class="bkr"><button data-bk="save">⬇ Sauvegarder mes données</button><button data-bk="load">⬆ Restaurer</button></div><div class="ver" id="bkl"></div><div class="ver">Version 12 · 14 déc. 2026</div></div>
+<div id="menu"><img class="logo" src="icon-512.png" alt="Geo B"><button class="mbtn" data-go="ad">Relevés AD</button><button class="mbtn" data-go="idx">Index</button><button class="mbtn" data-go="cta">CTA</button><div class="bkr"><button data-bk="save">⬇ Sauvegarder mes données</button><button data-bk="load">⬆ Restaurer</button></div><div class="ver" id="bkl"></div><div class="ver">Version 13 · 14 déc. 2026</div></div>
 <script>
 const TAB=[[6.8,83.5],[6.9,80.1],[7,76.2],[7.1,71.8],[7.2,66.9],[7.3,61.6],[7.4,56],[7.5,50.3],[7.6,46],[7.7,39],[7.8,33.7],[7.9,28.7],[8,24.3]];
 const OK=['Ok','Ok (Reset)','Défaut'];
@@ -137,7 +138,7 @@ function view(){head();if(st.set)return settings();
 function settings(){let h='<h2>Réglages</h2><div class="set"><small>Modifie les titres, limites (min / max) et les choix (séparés par des virgules). Les changements sont enregistrés tout de suite.</small>';
  cfg.forEach((r,i)=>{h+=`<h3><input class="l" data-rn="${i}" value="${esc(r.n)}"></h3>`;
  r.f.forEach((f,j)=>{h+=`<div class="row"><input class="l" data-fl="${i}.${j}" value="${esc(f.l)}">`+(f.t==='c'?`<input class="o" data-fo="${i}.${j}" value="${esc(f.o.join(','))}">`:`<input class="n" data-fm="${i}.${j}.min" placeholder="min" value="${esc(f.min)}"><input class="n" data-fm="${i}.${j}.max" placeholder="max" value="${esc(f.max)}">`)+'</div>'})});
- h+='<p><button data-rs="1">Remettre les réglages d’origine</button> <button class="p" data-back="1">Terminer</button></p><small>Version 12 · 14 déc. 2026</small></div>';$('bd').innerHTML=h}
+ h+='<p><button data-rs="1">Remettre les réglages d’origine</button> <button class="p" data-back="1">Terminer</button></p><small>Version 13 · 14 déc. 2026</small></div>';$('bd').innerHTML=h}
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const D=b.dataset;
  if(b.id==='pv'||b.id==='nx'){const d=pd(st.d);d.setDate(d.getDate()+(b.id==='pv'?-1:1));st.d=iso(d)}
  else if(b.id==='td')st.d=iso(new Date());
@@ -250,7 +251,7 @@ const act=x=>x.sur!==1000&&!x.off,pc=x=>dmo(x.d)/x.sur,stt=x=>!act(x)?'arret':pc
  isV=x=>!['Commandé','Stock','Local'].includes(x.st),inW=x=>act(x)&&x.ty!=='Courroie'&&addM(x.d,x.sur)<=addM(td(),ct.cfg.win),
  opt=(v,cur,l)=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`,todo=x=>['red','org'].includes(stt(x));
 function evt(a,xs,fn,l){const e={t:Date.now(),a,l,it:[]};xs.forEach(x=>{const o={id:x.id,d:x.d,st:x.st,cmd:x.cmd||''};fn(x,o);e.it.push(o)});ct.hist.push(e);if(ct.hist.length>100)ct.hist.shift();sc();cview()}
-const rp=(xs,d)=>evt('r',xs,(x,o)=>{x.d=d;if(x.ty!=='Courroie'){x.st='Vide';x.cmd=''}else{const b=bel(x);if(b&&b.qty!=null&&x.q){o.b=b.ref;o.n=Math.min(b.qty,x.q);b.qty-=o.n}}},xs.length>1?xs.length+' pièces · '+xs[0].srv:pn(xs[0])+' · '+xs[0].srv);
+const rp=(xs,d)=>evt('r',xs,(x,o)=>{x.d=d;if(x.ty!=='Courroie'){x.st='Vide';x.cmd=''}else{const b=bel(x);if(b&&b.qty!=null&&x.q){o.b=b.ref;o.n=Math.min(b.qty,x.q);b.qty-=o.n}x.st=b&&(b.qty||0)>=(x.q||1)?'Stock':'Vide';x.cmd=''}},xs.length>1?xs.length+' pièces · '+xs[0].srv:pn(xs[0])+' · '+xs[0].srv);
 function undo(){const e=ct.hist.pop();if(!e)return;e.it.forEach(o=>{const x=ct.items.find(i=>i.id===o.id);if(!x)return;x.d=o.d;x.st=o.st;x.cmd=o.cmd;if(o.sur!==undefined){x.sur=o.sur;x.off=!!o.off}if(o.b){const b=ct.belts.find(z=>z.ref===o.b);if(b)b.qty=(b.qty||0)+o.n}});sc();cview()}
 function bulk(k,f,t){ct.items.filter(x=>inW(x)&&[x.ty,x.cl,x.dm].join('|')===k&&f(x)).forEach(x=>{x.st=t;x.cmd=t==='Commandé'?td():''});sc();cview()}
 function hdCta(){$('hd').innerHTML='<button data-go="menu">⌂ Menu</button><div class="date">CTA</div><span class="sp"></span><button id="cim">⬆ Importer</button><button class="p" id="cix">⬇ Export Excel</button>'}
@@ -264,8 +265,8 @@ function prow(x){const s=stt(x),b=bel(x),cb=x.ty==='Courroie',p=act(x)?pc(x):-1;
  let h=`<div class="pc ${s}"><div><b>${esc(x.ty)}</b> <span class="ref">${esc(cb?(x.dm||'(réf ?)'):[x.cl,x.dm].filter(Boolean).join(' · '))}</span>${x.q?' ×'+x.q:''}</div>`;
  if(p>=0)h+=`<div class="tl">${gg(p)}<span class="sm">${dmo(x.d)}/${x.sur} mois · ${Math.round(p*100)} %</span></div>`;
  h+=act(x)?`<div class="sm">Remplacé le <input type="date" data-cd="${x.id}" value="${x.d}"> · échéance ${fd(addM(x.d,x.sur))}</div>`:`<div class="sm">À l’arrêt${x.info?' — '+esc(x.info):''}</div>`;
- if(cb)h+=`<div class="sm${b&&b.qty>=(x.q||1)?'':' neg'}">${b?'Stock : '+(b.qty??'?'):'⚠ pas dans le stock courroies'}</div>`;
- else h+='<div class="ch">'+['Vide','Commandé','Stock','Local'].map(v=>`<button class="${(x.st||'Vide')===v?'on':''}" data-cs="${x.id}|${v}">${v}${v==='Commandé'&&x.st===v&&x.cmd?' '+fd(x.cmd).slice(0,5):''}</button>`).join('')+'</div>';
+ if(cb)h+=b?`<div class="bq${(b.qty||0)>=(x.q||1)?'':' neg'}"><span class="sm">Stock</span><button class="sl" data-bp="${ct.belts.indexOf(b)}|-1">−</button><b>${b.qty??0}</b><button class="sl" data-bp="${ct.belts.indexOf(b)}|1">+</button><span class="sm">${esc(b.ref)} · utilisée dans ${ct.items.filter(y=>y.ty==='Courroie'&&bel(y)===b).length} CTA</span></div>`:`<div class="bq neg"><span class="sm">⚠ Référence absente du stock</span><button data-bn="${x.id}">Ajouter au stock</button></div>`;
+ h+='<div class="ch">'+['Vide','Commandé','Stock','Local'].map(v=>`<button class="${(x.st||'Vide')===v?'on':''}" data-cs="${x.id}|${v}">${v}${v==='Commandé'&&x.st===v&&x.cmd?' '+fd(x.cmd).slice(0,5):''}</button>`).join('')+'</div>';
  if(x.info&&act(x))h+=`<div class="sm"><i>${esc(x.info)}</i></div>`;
  if(act(x))h+=`<button class="p" data-cr="${x.id}">✔ Remplacé aujourd’hui</button>`;
  return h+'</div>'}
@@ -286,15 +287,19 @@ function cdash(){if(st.cd)return cdet();const f=st.cf,bl=[...new Set(ct.items.ma
  G=G.filter(g=>f.vue==='tout'||(f.vue==='arret'?g.stop:g.due)).sort((p,q)=>q.mm-p.mm);
  let h=`<div class="fl"><select data-cf="vue">${opt('tout',f.vue,'Toutes les CTA')}${opt('faire',f.vue,'À faire')}${opt('arret',f.vue,'À l’arrêt')}</select><select data-cf="bloc">${opt('',f.bloc,'Tous blocs')}${bl.map(b=>opt(b,f.bloc,b)).join('')}</select><label>Bientôt dès <input type="number" data-thr value="${ct.cfg.thr}" min="1" max="100"> %</label></div><div class="sm" style="margin-bottom:10px">${nr} CTA à remplacer · ${no} bientôt</div>`;
  const l=ct.hist[ct.hist.length-1];if(l)h+=`<div class="ub">Dernière action : ${esc(l.l)} <button data-undo="1">↶ Annuler</button></div>`;
- h+=G.length?'<div class="tiles">'+G.map(g=>{const[bl2,sv]=g.k.split('¦');return`<button class="tile ${g.s}" data-td="${esc(g.k)}"><span class="th">${esc(bl2)} · ${esc(sv)}${g.stop?' <span class="pl o">À l’arrêt</span>':''}</span>${lines(g.a).map(([gp,xs])=>{const z=ls(xs);return`<span class="tl"><span class="tag">${esc(gp)}</span>${z.m>=0?gg(z.m)+'<b class="pp">'+Math.round(z.m*100)+'%</b>':'<span class="sm">à l’arrêt</span>'}<span class="pls">${z.tf.length?pills(z.tf):(z.m>=0?'<span class="pl o">RAS</span>':'')}</span>${z.tb.length?'<span class="bt">⚙</span>':''}</span>`}).join('')}</button>`}).join('')+'</div>':'<p>Rien à afficher avec ces filtres.</p>';
+ h+=G.length?'<div class="tiles">'+G.map(g=>{const[bl2,sv]=g.k.split('¦');return`<button class="tile ${g.s}" data-td="${esc(g.k)}"><span class="th">${esc(bl2)} · ${esc(sv)}${g.stop?' <span class="pl o">À l’arrêt</span>':''}</span>${lines(g.a).map(([gp,xs])=>{const z=ls(xs);return`<span class="tl"><span class="tag">${esc(gp)}</span>${z.m>=0?gg(z.m)+'<b class="pp">'+Math.round(z.m*100)+'%</b>':'<span class="sm">à l’arrêt</span>'}<span class="pls">${z.tf.length?pills(z.tf):(z.m>=0?'<span class="pl o">RAS</span>':'')}</span>${z.tb.length?`<span class="bt" style="color:${z.tb.some(isV)?'var(--ko)':z.tb.some(x=>x.st==='Commandé')?'#2f6fdf':'var(--ok)'}">⚙</span>`:''}</span>`}).join('')}</button>`}).join('')+'</div>':'<p>Rien à afficher avec ces filtres.</p>';
  $('bd').innerHTML=h}
 function ccmd(){const M={};ct.items.filter(inW).forEach(x=>{const k=[x.ty,x.cl,x.dm].join('|');(M[k]=M[k]||{k,n:pn(x),a:[]}).a.push(x)});
  return Object.values(M).map(m=>{const q=f=>m.a.filter(f).reduce((s,x)=>s+(x.q||1),0);return Object.assign(m,{need:q(()=>1),vide:q(isV),cm:q(x=>x.st==='Commandé'),have:q(x=>x.st==='Stock'||x.st==='Local')})}).sort((a,b)=>b.vide-a.vide||b.need-a.need)}
+const inWB=x=>act(x)&&x.ty==='Courroie'&&addM(x.d,x.sur)<=addM(td(),ct.cfg.win),bkey=x=>bk(x.dm)||'?';
+function ccmdB(){const M={};ct.items.filter(inWB).forEach(x=>{const k=bkey(x);(M[k]=M[k]||{k,ref:x.dm||'(sans référence)',a:[]}).a.push(x)});
+ return Object.values(M).map(m=>{const b=bel(m.a[0]),q=f=>m.a.filter(f).reduce((s,x)=>s+(x.q||1),0),need=q(()=>1),cm=q(x=>x.st==='Commandé'),stock=b?(b.qty||0):0;return Object.assign(m,{b,need,cm,stock,to:Math.max(0,need-stock-cm)})}).sort((p,q)=>q.to-p.to||q.need-p.need)}
+function bsec(B){return'<h3 class="sec">Courroies</h3>'+(B.length?B.map(m=>`<div class="gc"><div class="gh ${m.to?'red':'ok'}"><b>Courroie ${esc(m.ref)}</b><span>À commander : ${m.to}</span></div><div class="pc"><div class="sm">Besoin ${m.need} · en stock ${m.stock} · commandé ${m.cm}</div>${m.a.map(x=>`<div class="sm">${esc(x.bloc)} ${esc(x.srv)} ${esc(x.gp)} ×${x.q||1} — échéance ${fd(addM(x.d,x.sur))} — ${esc(x.st||'Vide')}</div>`).join('')}</div><div class="ga">${m.to?`<button class="p" data-cob="${esc(m.k)}">Marquer commandé</button>`:''}${m.cm?`<button data-rcb="${esc(m.k)}">Reçu → +${m.cm} au stock</button>`:''}</div></div>`).join(''):'<p>Aucune courroie à remplacer sur cette période.</p>')}
 function vcmd(){const M=ccmd(),w=ct.cfg.win;
  let h=`<h2>À commander</h2><div class="fl"><label>Filtres à remplacer dans les <input type="number" data-wn value="${w}" min="0" max="60"> mois</label>${[1,3,6,12].map(k=>`<button data-win="${k}" class="${k===w?'on':''}">${k}</button>`).join('')}</div>`;
- const txt=M.filter(m=>m.vide>0).map(m=>m.vide+' × '+m.n+'  ('+[...new Set(m.a.filter(isV).map(x=>x.srv+' '+x.gp))].join(', ')+')').join('\n');
+ const B=ccmdB(),txt=[...M.filter(m=>m.vide>0).map(m=>m.vide+' × '+m.n+'  ('+[...new Set(m.a.filter(isV).map(x=>x.srv+' '+x.gp))].join(', ')+')'),...B.filter(m=>m.to>0).map(m=>m.to+' × Courroie '+m.ref+'  ('+[...new Set(m.a.map(x=>x.srv+' '+x.gp))].join(', ')+')')].join('\n');
  h+=M.length?M.map(m=>`<div class="gc"><div class="gh ${m.vide?'red':'ok'}"><b>${esc(m.n)}</b><span>À commander : ${m.vide}</span></div><div class="pc"><div class="sm">Besoin ${m.need} · commandé ${m.cm} · en stock/local ${m.have}</div>${m.a.map(x=>`<div class="sm">${esc(x.bloc)} ${esc(x.srv)} ${esc(x.gp)} ×${x.q||1} — échéance ${fd(addM(x.d,x.sur))} — ${esc(x.st||'Vide')}${x.st==='Commandé'&&x.cmd?' le '+fd(x.cmd):''}</div>`).join('')}</div><div class="ga">${m.vide?`<button class="p" data-co="${esc(m.k)}">Marquer commandé</button>`:''}${m.cm?`<button data-rc="${esc(m.k)}">Reçu → Stock</button>`:''}</div></div>`).join(''):'<p>Aucun filtre à remplacer sur cette période.</p>';
- $('bd').innerHTML=h+`<h3 class="sec">Liste à commander</h3><textarea readonly rows="6">${esc(txt||'Rien à commander.')}</textarea><p><button data-cp="1">Copier la liste</button></p>`}
+ $('bd').innerHTML=h+bsec(B)+`<h3 class="sec">Liste à commander</h3><textarea readonly rows="6">${esc(txt||'Rien à commander.')}</textarea><p><button data-cp="1">Copier la liste</button></p>`}
 function vbel(){let h='<h2>Stock courroies</h2><div class="grid">'+ct.belts.map((b,i)=>`<div class="card ${b.qty!=null&&b.qty<=(b.min||0)?'bad':''}"><label>${esc(b.ref)} <button class="sl" data-bd="${i}">✕</button></label><div class="row2"><button class="sl" data-bp="${i}|-1">−</button><input type="number" data-bq="${i}" value="${b.qty??''}" min="0"><button class="sl" data-bp="${i}|1">+</button></div><small>Alerte si ≤ <input type="number" data-bm="${i}" value="${b.min||0}" min="0" style="width:70px"></small></div>`).join('')+'</div>';
  const ms=ct.items.filter(x=>x.ty==='Courroie'&&act(x)&&!bel(x));
  h+='<h3 class="sec">Courroies utilisées mais absentes du stock</h3>'+(ms.length?ms.map(x=>`<div class="sm neg">${esc(x.dm||'(sans référence)')} — ${esc(x.bloc)} ${esc(x.srv)} ${esc(x.gp)} — ${dmo(x.d)}/${x.sur} mois</div>`).join(''):'<p>Aucune.</p>');
@@ -311,6 +316,9 @@ document.addEventListener('click',ev=>{if(st.m!=='cta')return;const b=ev.target.
  else if(D.cr)rp([it(D.cr)],td())
  else if(D.cg){const xs=ct.items.filter(x=>gk(x)===D.cg&&todo(x));if(xs.length)rp(xs,td())}
  else if(D.cs){const[i,v]=D.cs.split('|'),x=it(i);x.st=v;x.cmd=v==='Commandé'?td():'';sc();cview()}
+ else if(D.bn){const x=it(D.bn);if(x&&x.dm){ct.belts.push({ref:x.dm,qty:0,min:1});sc();cview()}else alert('Cette courroie n’a pas de référence.')}
+ else if(D.cob){ct.items.filter(x=>inWB(x)&&bkey(x)===D.cob&&x.st!=='Commandé').forEach(x=>{x.st='Commandé';x.cmd=td()});sc();cview()}
+ else if(D.rcb){const xs=ct.items.filter(x=>inWB(x)&&bkey(x)===D.rcb&&x.st==='Commandé');let b=xs[0]&&bel(xs[0]);if(xs[0]&&!b&&xs[0].dm){b={ref:xs[0].dm,qty:0,min:1};ct.belts.push(b)}if(b)b.qty=(b.qty||0)+xs.reduce((n,x)=>n+(x.q||1),0);xs.forEach(x=>{x.st='Stock';x.cmd=''});sc();cview()}
  else if(D.undo)undo()
  else if(D.win){ct.cfg.win=+D.win;sc();cview()}
  else if(D.co)bulk(D.co,isV,'Commandé')
@@ -336,6 +344,7 @@ async function xcta(){if(!ct){alert('Aucune donnée CTA.');return}
  [...ct.items].sort((a,b)=>a.r-b.r).forEach(x=>rows.push([[act(x)?dmo(x.d)/x.sur:'',7],[dmo(x.d),0],[x.off?1000:x.sur,0],[ser(x.d),6],[x.bloc,0],[x.srv,0],[x.gp,0],[x.ty,0],[x.cl||'',0],[x.dm||'',0],[x.q??'',0],[x.st==='Commandé'?'Cde':x.st||'',0],[x.info||'',0]]));
  const r2=[['À commander','Type','Classe','Dimensions','Besoin','Commandé','Stock/Local','CTA'].map(h=>[h,2])];
  ccmd().forEach(m=>{const x=m.a[0];r2.push([[m.vide,0],[x.ty,0],[x.cl||'',0],[x.dm||'',0],[m.need,0],[m.cm,0],[m.have,0],[[...new Set(m.a.map(y=>y.bloc+' '+y.srv+' '+y.gp))].join(', '),0]])});
+ ccmdB().forEach(m=>r2.push([[m.to,0],['Courroie',0],['',0],[m.ref,0],[m.need,0],[m.cm,0],[m.stock,0],[[...new Set(m.a.map(y=>y.bloc+' '+y.srv+' '+y.gp))].join(', '),0]]));
  const r3=[['Référence','Quantité','Alerte ≤'].map(h=>[h,2])];ct.belts.forEach(b=>r3.push([[b.ref,0],[b.qty??'',0],[b.min??'',0]]));
  await dlf('CTA_'+td()+'.xlsx',mkXlsx([{name:'CTA Data',rows,ht:{},mg:[],a:12,fz:[1,1]},{name:'À commander',rows:r2,ht:{},mg:[],a:22},{name:'Stock',rows:r3,ht:{},mg:[],a:22}]))}
 const BK=['cfg','rel','idx','cta','cfgv'];
